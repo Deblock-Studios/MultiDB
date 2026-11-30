@@ -124,5 +124,6 @@
   "reviews-title": "Reviews",
   "reviews-form-title-pre": "Leave a review as ",
   "reviews-count-suffix": "reviews",
-  "reviews-load-error": "Unable to load reviews."
+  "reviews-load-error": "Unable to load reviews.",
+  "new-badge": "New!"
 }

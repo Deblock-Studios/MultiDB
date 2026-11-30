@@ -29,6 +29,7 @@
       'mod-found-singular': 'mod trouvé',
       'mod-found-plural': 'mods trouvés',
       'no-results': 'Aucun élément ne correspond à ta recherche.',
+      'new-badge': 'Nouveau !',
       'back-button': '← Retour à la liste',
       'mod-not-found': 'Ce mod n\'existe pas ou plus.',
       'author-label': 'Par',
@@ -160,6 +161,7 @@
       'mod-found-singular': 'mod found',
       'mod-found-plural': 'mods found',
       'no-results': 'No items match your search.',
+      'new-badge': 'New!',
       'back-button': '← Back to list',
       'mod-not-found': 'This mod doesn\'t exist or has been removed.',
       'author-label': 'By',
@@ -396,6 +398,12 @@
     return typeof count === 'number' ? count : 0;
   }
 
+  // Un mod marqué "new": true dans mods.json est épinglé en tête de liste.
+  function isNew(mod) {
+    if (!mod) return false;
+    return mod.new === true || mod.new === 'true';
+  }
+
   function formatCount(count) {
     return count.toLocaleString(localeTag());
   }
@@ -407,6 +415,10 @@
 
   function sortMods(arr) {
     return arr.slice().sort(function (a, b) {
+      // Les mods marqués « Nouveau » passent toujours en premier, quel que soit le tri.
+      var newA = isNew(a);
+      var newB = isNew(b);
+      if (newA !== newB) return newA ? -1 : 1;
       var diff;
       if (currentSort === 'rating-desc' || currentSort === 'rating-asc') {
         var ra = getModRating(a);
@@ -515,8 +527,11 @@
           escapeHtml(mod.image) +
           '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' +
           '<span class="mod-card-body">' +
+          '<span class="mod-card-title-row">' +
           '<span class="mod-card-title">' +
           escapeHtml(mod.name) +
+          '</span>' +
+          (isNew(mod) ? '<span class="mod-card-new-badge">' + t('new-badge') + '</span>' : '') +
           '</span>' +
           '<span class="mod-card-author">' + t('author-label') + ' ' +
           escapeHtml(mod.author) +
