@@ -153,5 +153,18 @@
       "fr": "Ce texture pack remet les anciennes textures des armures.",
       "en": "This texture pack restores the old armor textures."
     }
-  }
+  },
+    {
+    "id": "mace",
+    "category": "mod",
+    "name": "Mace",
+    "author": "Pro13",
+    "discord": "pro13.yt",
+    "image": "https://multidb.vercel.app/images/mace.jpg",
+    "download": "https://multidb-cdn.pages.dev/mace.zip",
+    "description": {
+      "fr": "Ajoute la Mace : une arme lourde dont les dégâts varient en fonction de la hauteur de chute avant l'impact.",
+      "en": "Adds the Mace: a heavy weapon whose damage scales with how far you fall before hitting."
+    }
+    }
 ]
