@@ -26,6 +26,16 @@
  *   Deblock.getSupabaseUrl() → string
  *   Deblock.getAnonKey()     → string
  *   Deblock.isReady()        → boolean
+ *
+ * Double authentification (source de vérité unique) :
+ *   Deblock.isMfaPending()       → true tant que le code n'est pas validé
+ *   Deblock.getMfaState()        → { pending, factorId }
+ *   Deblock.refreshMfaState()    → Promise<{ needs, factorId }>
+ *   Deblock.markMfaVerified()    → appelé après un code accepté
+ *   Deblock.onMfaStateChanged(cb) → callback({ pending, factorId })
+ *   Tant que pendingMfa est vrai : getAccessToken() et getSession() renvoient
+ *   null, getApiHeaders() n'envoie que la clé anon, isLoggedIn() est faux et
+ *   les actions authentifiées lèvent une erreur 'mfa_required'.
  */
 (function () {
   'use strict';
@@ -43,6 +53,94 @@
   var currentBan = null;
   var ready = false;
   var initializationPromise = null;
+
+  /* ── État 2FA (source de vérité unique) ──
+     pendingMfa = true tant que le code à 6 chiffres n'a pas été validé sur
+     cette page. Aucune action authentifiée n'est possible dans cet état. */
+  var pendingMfa = false;
+  var mfaFactorId = null;
+  var mfaListeners = [];
+  var sessionFromUrl = false;   /* session reçue d'un autre site Deblock */
+  var mfaVerifiedHere = false;  /* code validé sur cette page */
+
+  /* ── 2FA : état et notifications ── */
+  function notifyMfaListeners() {
+    var state = { pending: pendingMfa, factorId: mfaFactorId };
+    for (var i = 0; i < mfaListeners.length; i++) {
+      try { mfaListeners[i](state); } catch (e) { console.error('[Deblock] MFA listener error:', e); }
+    }
+  }
+
+  function setMfaPending(needs, factorId) {
+    var changed = pendingMfa !== !!needs || mfaFactorId !== (factorId || null);
+    pendingMfa = !!needs;
+    mfaFactorId = factorId || null;
+    if (changed) notifyMfaListeners();
+  }
+
+  function mfaRequiredError() {
+    var err = new Error('Vérification en 2 étapes requise : saisis le code à 6 chiffres.');
+    err.code = 'mfa_required';
+    return err;
+  }
+
+  function assertMfaReady() {
+    if (pendingMfa) throw mfaRequiredError();
+  }
+
+  function mfaClient() {
+    return supabase && supabase.auth ? supabase.auth.mfa : null;
+  }
+
+  /* Évalue si le code 2FA est requis pour la session courante.
+     Fail-closed : si la vérification échoue, le code est demandé (sauf compte
+     sans facteur vérifié). Un facteur vérifié + session qui ne vient pas d'un
+     code saisi ici → code obligatoire. */
+  function evaluateMfa() {
+    if (!supabase || !currentUser) {
+      sessionFromUrl = false;
+      mfaVerifiedHere = false;
+      setMfaPending(false, null);
+      return Promise.resolve({ needs: false, factorId: null });
+    }
+
+    var m = mfaClient();
+    if (!m || typeof m.listFactors !== 'function') {
+      // Impossible de vérifier : on ne laisse pas passer.
+      setMfaPending(true, null);
+      return Promise.resolve({ needs: true, factorId: null, error: 'mfa-unavailable' });
+    }
+
+    var listPromise = m.listFactors().then(function (res) {
+      if (res && res.error) throw res.error;
+      var all = (res && res.data && res.data.all) || [];
+      return all.filter(function (f) { return f.status === 'verified'; });
+    });
+    var levelPromise = m.getAuthenticatorAssuranceLevel().then(function (res) {
+      if (res && res.error) throw res.error;
+      return (res && res.data) || {};
+    });
+
+    return Promise.all([listPromise, levelPromise]).then(function (out) {
+      var verified = out[0];
+      var current = out[1].currentLevel || null;
+      if (!verified.length) {
+        // Aucun facteur vérifié : pas de 2FA à demander.
+        return { needs: false, factorId: null };
+      }
+      // Facteur vérifié : le code est exigé tant que la session n'est pas en
+      // aal2, et aussi pour une session héritée d'un autre site non vérifiée ici.
+      var needs = current !== 'aal2' || (sessionFromUrl && !mfaVerifiedHere);
+      return { needs: needs, factorId: verified[0].id };
+    }).catch(function (err) {
+      console.warn('[Deblock] Vérification 2FA impossible, code demandé par sécurité:', err);
+      return { needs: true, factorId: mfaFactorId, error: 'mfa-check-failed' };
+    }).then(function (res) {
+      if (!res.needs) sessionFromUrl = false;
+      setMfaPending(!!res.needs, res.factorId || null);
+      return res;
+    });
+  }
 
   /* ── Initialize Supabase client ── */
   function init() {
@@ -91,7 +189,9 @@
             }
             // Un compte banni ne doit jamais voir sa session restaurée
             var check = session ? enforceUserBan(session.user) : Promise.resolve(null);
-            return check.then(settleReady, settleReady);
+            // Puis l'état 2FA : une session restaurée au chargement (refresh de
+            // page, autre onglet, autre site) passe aussi par le même contrôle.
+            return check.then(evaluateMfa).then(settleReady, settleReady);
           }).catch(function (err) {
             console.error('[Deblock] getSession failed:', err);
             settleReady();
@@ -108,9 +208,14 @@
               cachedAccessToken = session.access_token;
               // Re-vérifie le ban à chaque connexion / rotation de token
               enforceUserBan(session.user);
+              // Et l'état 2FA : connexion, refresh de jeton, autre onglet…
+              evaluateMfa();
             } else {
               currentUser = null;
               cachedAccessToken = null;
+              sessionFromUrl = false;
+              mfaVerifiedHere = false;
+              setMfaPending(false, null);
             }
             // Notify asynchronously to avoid Supabase sync context restrictions
             setTimeout(function () { notifyListeners(currentUser); }, 0);
@@ -147,6 +252,9 @@
     var accessToken = params.get('access_token');
     var refreshToken = params.get('refresh_token');
     if (!accessToken || !refreshToken) return Promise.resolve();
+
+    // Session héritée d'un autre site : le code 2FA devra être saisi ici.
+    sessionFromUrl = true;
 
     return supabase.auth.setSession({
       access_token: accessToken,
@@ -301,8 +409,10 @@
     /* Get the current authenticated user (from auth.users) or null */
     getUser: function () { return currentUser; },
 
-    /* Get the current JWT access token or null */
-    getAccessToken: function () { return cachedAccessToken; },
+    /* Get the current JWT access token or null.
+       Renvoie null tant que le code 2FA n'est pas validé : aucun code appelant
+       ne peut utiliser le jeton de la session en attente. */
+    getAccessToken: function () { return pendingMfa ? null : cachedAccessToken; },
 
     /* Get properly authenticated headers for Supabase REST API calls.
      * - Public (no token) → uses anon key as bearer (RLS controls access)
@@ -313,7 +423,10 @@
         'apikey': SUPABASE_ANON_KEY,
         'Content-Type': 'application/json',
       };
-      headers['Authorization'] = 'Bearer ' + (cachedAccessToken || SUPABASE_ANON_KEY);
+      // En attente de 2FA : pas de jeton utilisateur, seules les règles
+      // publiques (anon) s'appliquent — les écritures authentifiées échouent.
+      var token = pendingMfa ? null : cachedAccessToken;
+      headers['Authorization'] = 'Bearer ' + (token || SUPABASE_ANON_KEY);
       return headers;
     },
 
@@ -362,6 +475,10 @@
         err.ban = ban;
         throw err;
       }
+      // Connexion par mot de passe : si le compte a un facteur vérifié, le code
+      // est obligatoire. La session reste bloquée (pendingMfa) jusqu'à vérification.
+      mfaVerifiedHere = false;
+      await evaluateMfa();
       return result.data;
     },
 
@@ -432,13 +549,47 @@
 
     /* Log out */
     logout: async function () {
+      sessionFromUrl = false;
+      mfaVerifiedHere = false;
+      setMfaPending(false, null);
       if (!supabase) return;
       var result = await supabase.auth.signOut();
       if (result.error) throw result.error;
     },
 
-    /* Check if user is authenticated (convenience) */
-    isLoggedIn: function () { return currentUser !== null; },
+    /* Check if user is authenticated (convenience).
+       Faux tant que le code 2FA n'est pas validé. */
+    isLoggedIn: function () { return currentUser !== null && !pendingMfa; },
+
+    /* ── 2FA ── */
+
+    /* true tant que le code à 6 chiffres n'a pas été validé */
+    isMfaPending: function () { return pendingMfa; },
+
+    /* { pending, factorId } */
+    getMfaState: function () { return { pending: pendingMfa, factorId: mfaFactorId }; },
+
+    /* Recalcule l'état 2FA → Promise<{ needs, factorId }> */
+    refreshMfaState: function () { return evaluateMfa(); },
+
+    /* Appelé par DeblockMFA après un code accepté */
+    markMfaVerified: function () {
+      mfaVerifiedHere = true;
+      sessionFromUrl = false;
+      setMfaPending(false, null);
+      return evaluateMfa();
+    },
+
+    /* Callback({ pending, factorId }) à chaque changement, renvoie un désabonnement */
+    onMfaStateChanged: function (callback) {
+      mfaListeners.push(callback);
+      if (ready) {
+        setTimeout(function () { callback({ pending: pendingMfa, factorId: mfaFactorId }); }, 0);
+      }
+      return function () {
+        mfaListeners = mfaListeners.filter(function (cb) { return cb !== callback; });
+      };
+    },
 
     /* ── Bannissement ── */
 
@@ -462,6 +613,7 @@
 
     /* Bannit un compte (admin/modérateur) — nécessite une session */
     banUser: async function (userId, reason) {
+      assertMfaReady();
       if (!supabase) await init();
       if (!currentUser) throw new Error('Not authenticated');
       if (!userId) throw new Error('userId manquant');
@@ -490,6 +642,7 @@
 
     /* Retire un bannissement (admin/modérateur) */
     unbanUser: async function (userId) {
+      assertMfaReady();
       if (!supabase) await init();
       if (!currentUser) throw new Error('Not authenticated');
       if (!userId) throw new Error('userId manquant');
@@ -532,14 +685,19 @@
 
     /* Get the Supabase auth session token for custom API use */
     getSession: async function () {
+      // Session en attente de 2FA : rien n'est exposé.
+      if (pendingMfa) return null;
       if (!supabase) await init();
+      if (pendingMfa) return null;
       var result = await supabase.auth.getSession();
       return result.data && result.data.session ? result.data.session : null;
     },
 
     /* Update user metadata (e.g. display_name / avatar_url) */
     updateProfile: async function (metadata) {
+      assertMfaReady();
       if (!supabase) await init();
+      assertMfaReady();
       if (!currentUser) throw new Error('Not authenticated');
       var result = await supabase.auth.updateUser({ data: metadata });
       if (result.error) throw result.error;
@@ -552,7 +710,9 @@
 
     /* Change email */
     updateEmail: async function (newEmail) {
+      assertMfaReady();
       if (!supabase) await init();
+      assertMfaReady();
       if (!currentUser) throw new Error('Not authenticated');
       var result = await supabase.auth.updateUser({ email: newEmail });
       if (result.error) throw result.error;
@@ -561,7 +721,9 @@
 
     /* Change password (requires reauthentication in Supabase) */
     updatePassword: async function (newPassword) {
+      assertMfaReady();
       if (!supabase) await init();
+      assertMfaReady();
       if (!currentUser) throw new Error('Not authenticated');
       var result = await supabase.auth.updateUser({ password: newPassword });
       if (result.error) throw result.error;
@@ -570,7 +732,9 @@
 
     /* Delete account via the Supabase `delete-account` edge function */
     deleteAccount: async function () {
+      assertMfaReady();
       if (!supabase) await init();
+      assertMfaReady();
       if (!currentUser) throw new Error('Not authenticated');
       var session = await supabase.auth.getSession();
       var accessToken = session && session.data && session.data.session

@@ -142,6 +142,9 @@
       'mfa-bad-code': "Code incorrect. Vérifie l'heure de ton téléphone et réessaie.",
       'mfa-error': 'La 2FA ne répond pas. Réessaie dans un instant.',
       'mfa-setup-failed': 'Impossible de préparer la 2FA. Réessaie.',
+      'mfa-action-blocked': 'Saisis le code de vérification en 2 étapes pour continuer.',
+      'mfa-enter-code': 'Saisir le code',
+      'mfa-retry': 'Réessayer',
       // Avis
       'reviews-title': 'Avis',
       'reviews-no-reviews': 'Aucun avis pour le moment. Soyez le premier !',
@@ -298,6 +301,9 @@
       'mfa-bad-code': 'Wrong code. Check your phone clock and try again.',
       'mfa-error': 'Two-step verification is not responding. Try again in a moment.',
       'mfa-setup-failed': 'Could not start 2FA. Try again.',
+      'mfa-action-blocked': 'Enter your two-step code to continue.',
+      'mfa-enter-code': 'Enter the code',
+      'mfa-retry': 'Try again',
       // Reviews
       'reviews-title': 'Reviews',
       'reviews-no-reviews': 'No reviews yet. Be the first!',
@@ -699,7 +705,10 @@
       showPage('account');
       resetAuthForms();
       // Un code 2FA est encore attendu : on garde l'écran de vérification.
-      if (mfaPendingFactor) showMfaGate(mfaPendingFactor);
+      if (mfaBlocked()) {
+        var mfaState = Deblock.getMfaState ? Deblock.getMfaState() : { factorId: null };
+        showMfaGate(mfaState.factorId || null);
+      }
       document.title = t('account-login-title') + ' — MultiDB';
       window.scrollTo(0, 0);
       return;
@@ -714,7 +723,8 @@
       // que le module soit prêt avant de renvoyer vers la connexion.
       if (window.Deblock) {
         Deblock.ready().then(function () {
-          if (!Deblock.getUser() || mfaPendingFactor) window.location.hash = '#/compte';
+          var ok = Deblock.isLoggedIn ? Deblock.isLoggedIn() : !!Deblock.getUser();
+          if (!ok || mfaBlocked()) window.location.hash = '#/compte';
           else refreshProfileData();
         });
       }
@@ -791,6 +801,7 @@
     setText('account-mfa-hint', 'mfa-login-hint');
     setText('account-mfa-code-label', 'mfa-code');
     setText('deblock-mfa-submit', 'mfa-verify');
+    setText('deblock-mfa-retry', 'mfa-retry');
     setText('deblock-mfa-cancel', 'mfa-logout');
 
     // Page profil
@@ -889,7 +900,12 @@
     var userInfo = document.getElementById('deblock-user-info');
     var avatarEl = document.getElementById('deblock-avatar');
     var usernameEl = document.getElementById('deblock-username');
-    var user = window.Deblock ? Deblock.getUser() : null;
+    // Tant que le code 2FA n'est pas validé, isLoggedIn() est faux : le site
+    // se comporte comme si l'utilisateur n'était pas connecté.
+    var loggedIn = window.Deblock
+      ? (typeof Deblock.isLoggedIn === 'function' ? Deblock.isLoggedIn() : !!Deblock.getUser())
+      : false;
+    var user = loggedIn && window.Deblock ? Deblock.getUser() : null;
 
     if (user) {
       if (loginBtn) loginBtn.style.display = 'none';
@@ -923,12 +939,16 @@
 
   // ========== DOUBLE AUTHENTIFICATION (TOTP) ==========
 
-  /* Facteur en attente de code après une connexion (ou une session restaurée
-     depuis un autre site Deblock). Tant qu'il est non nul, l'utilisateur reste
-     sur l'écran de vérification et ne peut pas ouvrir son profil. */
+  /* L'état de blocage vient de deblock-auth.js (source de vérité unique) :
+     Deblock.isMfaPending(). L'interface ne fait que l'afficher. */
   var mfaPendingFactor = null;
 
   function mfaApi() { return window.DeblockMFA || null; }
+
+  /* true quand une session existe mais que le code 2FA n'est pas validé */
+  function mfaBlocked() {
+    return !!(window.Deblock && typeof Deblock.isMfaPending === 'function' && Deblock.isMfaPending());
+  }
 
   function mfaErrorText(err) {
     var msg = String((err && err.code) || '') + ' ' + String((err && err.message) || '');
@@ -945,7 +965,7 @@
 
   /* Affiche l'écran 2FA et masque les autres modes de la page compte. */
   function showMfaGate(factorId) {
-    mfaPendingFactor = factorId;
+    mfaPendingFactor = factorId || null;
     ['deblock-login-mode', 'deblock-signup-mode', 'deblock-forgot-mode', 'deblock-auth-loading'
     ].forEach(function (id) {
       var el = document.getElementById(id);
@@ -958,8 +978,10 @@
     var codeEl = document.getElementById('deblock-mfa-code');
     if (codeEl) {
       codeEl.value = '';
-      setTimeout(function () { try { codeEl.focus(); } catch (e) {} }, 60);
+      if (mfaPendingFactor) setTimeout(function () { try { codeEl.focus(); } catch (e) {} }, 60);
     }
+    // Fail-closed sans facteur identifié : on explique et on propose de réessayer.
+    if (!mfaPendingFactor) showMfaError(t('mfa-error'));
   }
 
   function closeMfaGate() {
@@ -970,16 +992,33 @@
     if (err) err.hidden = true;
   }
 
-  /* Après une connexion ou une restauration de session : ce compte a-t-il
-     encore besoin de son code ? Renvoie true si l'écran 2FA est affiché. */
+  /* Affiche l'écran de code si l'authentification est en attente de 2FA.
+     Renvoie true quand l'écran de vérification est affiché. */
+  function syncMfaGate() {
+    if (!mfaBlocked()) { closeMfaGate(); return false; }
+    var state = (window.Deblock && Deblock.getMfaState) ? Deblock.getMfaState() : { factorId: null };
+    if ((window.location.hash || '') !== '#/compte') {
+      // route() affichera l'écran de vérification.
+      window.location.hash = '#/compte';
+    } else {
+      showPage('account');
+      document.title = t('account-login-title') + ' — MultiDB';
+      showMfaGate(state.factorId || null);
+    }
+    return true;
+  }
+
+  /* Recalcule l'état 2FA puis applique l'interface.
+     Renvoie true si l'écran de code est affiché. */
   function gateMfa() {
-    var api = mfaApi();
-    if (!api || !window.Deblock || !Deblock.getUser()) return Promise.resolve(false);
-    return api.gate().then(function (res) {
-      if (!res.needs || !res.factorId) return false;
-      showMfaGate(res.factorId);
-      return true;
-    }).catch(function () { return false; });
+    if (!window.Deblock || typeof Deblock.refreshMfaState !== 'function') return Promise.resolve(false);
+    return Deblock.refreshMfaState().then(function () {
+      return syncMfaGate();
+    }).catch(function () {
+      // Fail-closed : en cas de doute, on demande le code.
+      if (mfaBlocked()) { syncMfaGate(); return true; }
+      return false;
+    });
   }
 
   var deblockAuthInitialized = false;
@@ -992,25 +1031,24 @@
       updateDeblockUI();
       initProfilePage();
       refreshProfileData();
-      // Arrivée depuis un autre site Deblock avec les jetons dans l'URL : la
-      // session restaurée peut être en aal1 alors que le compte a un facteur
-      // vérifié → le code 2FA est obligatoire avant d'entrer.
-      return gateMfa().then(function (needs) {
-        if (!needs) return;
-        if ((window.location.hash || '') !== '#/compte') {
-          window.location.hash = '#/compte';
-        } else {
-          // Déjà sur #/compte : on force l'affichage de l'écran de vérification.
-          showPage('account');
-          document.title = t('account-login-title') + ' — MultiDB';
-          showMfaGate(mfaPendingFactor);
-        }
-      });
+      // Arrivée depuis un autre site Deblock avec les jetons dans l'URL, refresh
+      // de page, session restaurée : même contrôle, l'écran de code s'affiche
+      // tant que l'état 2FA est en attente.
+      return gateMfa();
     });
 
     Deblock.onAuthStateChanged(function () {
       updateDeblockUI();
+      // Un refresh de jeton ou un autre onglet peut changer l'état 2FA.
+      syncMfaGate();
     });
+
+    if (typeof Deblock.onMfaStateChanged === 'function') {
+      Deblock.onMfaStateChanged(function () {
+        updateDeblockUI();
+        syncMfaGate();
+      });
+    }
 
     // ── Navigation / basculement de mode ──
     document.addEventListener('click', function (e) {
@@ -1038,6 +1076,12 @@
           closeMfaGate();
           resetAuthForms();
         });
+      }
+
+      if (e.target.closest('#deblock-mfa-retry')) {
+        e.preventDefault();
+        // L'état a pu échouer (réseau) : on le recalcule et on réaffiche.
+        gateMfa();
       }
 
       if (e.target.closest('#deblock-show-signup')) {
@@ -1115,6 +1159,10 @@
       var code = String(codeEl ? codeEl.value : '').replace(/\s+/g, '');
       var api = mfaApi();
       if (!/^\d{6}$/.test(code)) { showMfaError(t('mfa-need-code')); return; }
+      if (!mfaPendingFactor && window.Deblock && Deblock.getMfaState) {
+        // L'écran a pu être affiché avant que l'état ne soit complet.
+        mfaPendingFactor = Deblock.getMfaState().factorId || null;
+      }
       if (!api || !mfaPendingFactor) { showMfaError(t('mfa-error')); return; }
       mfaSubmit.disabled = true;
       try {
@@ -1133,6 +1181,16 @@
     if (mfaCodeEl) mfaCodeEl.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') document.getElementById('deblock-mfa-submit').click();
     });
+
+    // ── Actions bloquées tant que le code n'est pas validé ──
+    if (typeof Deblock.onMfaStateChanged === 'function') {
+      Deblock.onMfaStateChanged(function () {
+        // Réaffiche les avis (formulaire ou invite) selon le nouvel état.
+        var h = window.location.hash || '';
+        var mm = h.match(/^#\/mod\/(.+)$/);
+        if (mm) renderReviewsSection(decodeURIComponent(mm[1]));
+      });
+    }
 
     // ── Inscription ──
     var signupSubmit = document.getElementById('deblock-signup-submit');
@@ -1308,6 +1366,15 @@
       setTimeout(function () { msgEl.hidden = true; }, 4000);
     }
 
+    /* Une action du profil demande une session : en attente de 2FA, on refuse
+       et on renvoie vers l'écran de code. */
+    function blockedByMfa() {
+      if (!mfaBlocked()) return false;
+      showProfileMsg(t('mfa-action-blocked'), false);
+      syncMfaGate();
+      return true;
+    }
+
     /* ── Avatar ── */
     (function initAvatarSection() {
       var previewEl = document.getElementById('profile-avatar-preview');
@@ -1352,6 +1419,7 @@
       if (saveBtn) {
         saveBtn.addEventListener('click', async function () {
           if (!pendingFile) return;
+          if (blockedByMfa()) { saveBtn.disabled = !pendingFile; return; }
           saveBtn.disabled = true;
           setProgress(10);
           try {
@@ -1374,6 +1442,7 @@
 
       if (removeBtn) {
         removeBtn.addEventListener('click', async function () {
+          if (blockedByMfa()) return;
           try {
             await Deblock.updateProfile({ avatar_url: '' });
             setImageSrcSafely(previewEl, '');
@@ -1440,6 +1509,7 @@
     /* ── Pseudo ── */
     var savePseudo = document.getElementById('profile-save-pseudo');
     if (savePseudo) savePseudo.addEventListener('click', async function () {
+      if (blockedByMfa()) return;
       var pseudoInput = document.getElementById('profile-pseudo');
       var newPseudo = pseudoInput ? pseudoInput.value.trim() : '';
       if (!newPseudo) { showProfileMsg(t('profile-pseudo-empty'), false); return; }
@@ -1455,6 +1525,7 @@
     /* ── Email ── */
     var saveEmail = document.getElementById('profile-save-email');
     if (saveEmail) saveEmail.addEventListener('click', async function () {
+      if (blockedByMfa()) return;
       var emailInput = document.getElementById('profile-email');
       var newEmail = emailInput ? emailInput.value.trim() : '';
       if (!newEmail) { showProfileMsg(t('profile-email-empty'), false); return; }
@@ -1469,6 +1540,7 @@
     /* ── Mot de passe ── */
     var savePassword = document.getElementById('profile-save-password');
     if (savePassword) savePassword.addEventListener('click', async function () {
+      if (blockedByMfa()) return;
       var newPwdInput = document.getElementById('profile-new-password');
       var confirmPwdInput = document.getElementById('profile-confirm-password');
       var pwd = newPwdInput ? newPwdInput.value : '';
@@ -1509,6 +1581,7 @@
     });
 
     if (deleteConfirm) deleteConfirm.addEventListener('click', async function () {
+      if (blockedByMfa()) return;
       try {
         await Deblock.deleteAccount();
         showProfileMsg(t('profile-deleted'), true);
@@ -1643,7 +1716,7 @@
   // ========== SYSTÈME D'AVIS (table mod_reviews) ==========
 
   function hasRecentlyReviewed(modId) {
-    if (window.Deblock && Deblock.getUser()) return false;
+    if (window.Deblock && (Deblock.isLoggedIn ? Deblock.isLoggedIn() : Deblock.getUser())) return false;
     try {
       var data = JSON.parse(localStorage.getItem('multidb_reviewed') || '{}');
       var last = data[modId];
@@ -1652,7 +1725,7 @@
   }
 
   function markReviewed(modId) {
-    if (window.Deblock && Deblock.getUser()) return;
+    if (window.Deblock && (Deblock.isLoggedIn ? Deblock.isLoggedIn() : Deblock.getUser())) return;
     try {
       var data = JSON.parse(localStorage.getItem('multidb_reviewed') || '{}');
       data[modId] = Date.now();
@@ -1670,6 +1743,12 @@
   }
 
   function submitModReview(modId, pseudo, rating, text) {
+    // Défense en profondeur : sans code 2FA validé, aucune écriture signée.
+    if (mfaBlocked()) {
+      var mfaErr = new Error('mfa_required');
+      mfaErr.code = 'mfa_required';
+      return Promise.reject(mfaErr);
+    }
     var currentUser = window.Deblock ? Deblock.getUser() : null;
     var payload = {
       mod_id: modId,
@@ -1744,11 +1823,16 @@
   function renderReviewsSection(modId) {
     var section = document.getElementById('mod-reviews-section');
     if (!section) return;
-    var currentUser = window.Deblock ? Deblock.getUser() : null;
+    var loggedIn = window.Deblock ? (Deblock.isLoggedIn ? Deblock.isLoggedIn() : !!Deblock.getUser()) : false;
+    var currentUser = loggedIn && window.Deblock ? Deblock.getUser() : null;
     var alreadyReviewed = hasRecentlyReviewed(modId);
     var formHtml;
 
-    if (!currentUser) {
+    if (mfaBlocked()) {
+      // Session en attente de code : pas de formulaire d'avis, un chemin vers l'écran 2FA.
+      formHtml = '<div class="review-deblock-prompt"><span>' + t('mfa-action-blocked') + '</span>' +
+        '<button type="button" class="btn-deblock-inline" id="review-mfa-btn">' + t('mfa-enter-code') + '</button></div>';
+    } else if (!currentUser) {
       formHtml = '<div class="review-deblock-prompt"><svg width="18" height="18" viewBox="0 0 24 24" fill="#22c55e"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg><span>' + t('reviews-connect-prompt') + '</span><button type="button" class="btn-deblock-inline" id="review-deblock-login-btn">' + t('reviews-login-btn') + '</button></div>';
     } else if (alreadyReviewed) {
       formHtml = '<p class="review-already-done">' + t('reviews-already-done') + '</p>';
@@ -1774,6 +1858,11 @@
 
     var reviewLoginBtn = section.querySelector('#review-deblock-login-btn');
     if (reviewLoginBtn) reviewLoginBtn.addEventListener('click', function () { openAccountPage(); });
+
+    var reviewMfaBtn = section.querySelector('#review-mfa-btn');
+    if (reviewMfaBtn) reviewMfaBtn.addEventListener('click', function () {
+      if (!syncMfaGate()) openAccountPage();
+    });
 
     bindStarPicker(section.querySelector('.review-star-picker'));
 
@@ -1811,10 +1900,14 @@
             console.error(err);
             submitBtn.disabled = false;
             submitBtn.textContent = t('review-submit-btn');
+            var mfaNeeded = err && err.code === 'mfa_required';
             var msg = err.message === 'already_reviewed'
               ? t('reviews-already-left')
-              : t('reviews-error') + escapeHtml(err.message || '');
+              : mfaNeeded ? t('mfa-action-blocked')
+                : t('reviews-error') + escapeHtml(err.message || '');
             submitBtn.insertAdjacentHTML('afterend', '<p class="review-error-msg">' + msg + '</p>');
+            // Session en attente de code : on amène l'utilisateur à l'écran 2FA.
+            if (mfaNeeded) syncMfaGate();
           });
       });
     }

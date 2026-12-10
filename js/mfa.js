@@ -90,6 +90,10 @@
         });
       }).then(function (res) {
         if (res.error) throw res.error;
+        // La session passe en aal2 : on lève l'état « en attente de 2FA ».
+        if (window.Deblock && typeof Deblock.markMfaVerified === 'function') {
+          return Promise.resolve(Deblock.markMfaVerified()).then(function () { return res.data; });
+        }
         return res.data;
       });
     });
@@ -116,8 +120,13 @@
     });
   }
 
-  /* After a sign-in: does this account still need a code? */
+  /* After a sign-in: does this account still need a code?
+     L'état vient de deblock-auth.js (source de vérité unique) : le module ne
+     décide pas tout seul, sinon un échec ici laisserait passer la session. */
   function gate() {
+    if (window.Deblock && typeof Deblock.refreshMfaState === 'function') {
+      return Deblock.refreshMfaState();
+    }
     return level().then(function (lv) {
       if (lv.current === 'aal1' && lv.next === 'aal2') {
         return list().then(function (factors) {
@@ -129,7 +138,8 @@
       }
       return { needs: false, factorId: null };
     }).catch(function () {
-      return { needs: false, factorId: null };
+      // Fail-closed : sans réponse fiable, le code est demandé.
+      return { needs: true, factorId: null };
     });
   }
 
