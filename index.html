@@ -168,6 +168,19 @@
             <a href="#" id="deblock-back-to-login" style="color:var(--green);">← Retour à la connexion</a>
           </p>
         </div>
+        <!-- Two-step verification mode -->
+        <div id="deblock-mfa-mode" hidden>
+          <h2 class="auth-panel-title" id="account-mfa-title">Vérification en 2 étapes</h2>
+          <p class="deblock-info-note" id="account-mfa-hint" style="margin-top:0;margin-bottom:0.75rem;text-align:left;">Ouvre ton application d'authentification et entre le code à 6 chiffres.</p>
+          <div class="deblock-form-group">
+            <label for="deblock-mfa-code" id="account-mfa-code-label">Code à 6 chiffres</label>
+            <input type="text" id="deblock-mfa-code" class="review-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+          </div>
+          <button id="deblock-mfa-submit" class="btn btn-primary" style="width:100%;margin-top:0.75rem;">Vérifier</button>
+          <p style="margin-top:0.6rem;font-size:0.75rem;text-align:center;">
+            <a href="#" id="deblock-mfa-cancel" style="color:var(--text-dim);">Se déconnecter</a>
+          </p>
+        </div>
         <!-- Loading spinner for auth -->
         <div id="deblock-auth-loading" class="deblock-auth-loading" hidden>
           <div class="spinner"></div>
@@ -232,6 +245,49 @@
         <button id="profile-save-password" class="btn btn-primary" style="align-self:flex-start;">Enregistrer</button>
       </div>
     </div>
+    <!-- Double authentification / Two-step verification -->
+    <div class="profile-section" id="profile-mfa">
+      <div class="mfa-head">
+        <h3 id="profile-mfa-title">Double authentification</h3>
+        <span class="mfa-badge" id="profile-mfa-badge" hidden>Activée</span>
+      </div>
+      <p class="mfa-hint" id="profile-mfa-hint">Un code à 6 chiffres de ton application, en plus du mot de passe.</p>
+
+      <div data-mfa-state="off">
+        <button id="mfa-start-btn" class="btn btn-primary" type="button">Activer la 2FA</button>
+      </div>
+
+      <div data-mfa-state="setup" hidden>
+        <ol class="mfa-steps">
+          <li id="mfa-step1">Scanne ce QR code avec Google Authenticator, Microsoft Authenticator, Authy ou 1Password.</li>
+          <li id="mfa-step2">Entre ensuite le code à 6 chiffres affiché dans l'application.</li>
+        </ol>
+        <div class="mfa-qr" id="mfa-qr"></div>
+        <p class="mfa-secret"><span id="mfa-secret-label">Clé manuelle (si le scan ne marche pas)</span> <code id="mfa-secret">—</code></p>
+        <div class="deblock-form-group">
+          <label for="mfa-setup-code" id="mfa-setup-code-label">Code à 6 chiffres</label>
+          <input type="text" id="mfa-setup-code" class="review-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+        </div>
+        <div class="mfa-actions">
+          <button id="mfa-setup-submit" class="btn btn-primary" type="button">Vérifier et activer</button>
+          <button id="mfa-cancel-btn" class="btn btn-secondary" type="button">Annuler</button>
+        </div>
+      </div>
+
+      <div data-mfa-state="on" hidden>
+        <p class="mfa-hint mfa-since" id="mfa-since"></p>
+        <p class="mfa-hint" id="mfa-disable-hint">Entre un code de ton application pour confirmer.</p>
+        <div class="deblock-form-group">
+          <label for="mfa-disable-code" id="mfa-disable-code-label">Code à 6 chiffres</label>
+          <input type="text" id="mfa-disable-code" class="review-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+        </div>
+        <button id="mfa-disable-btn" class="btn btn-danger" type="button" style="margin-top:0.6rem;">Désactiver la 2FA</button>
+      </div>
+
+      <p class="mfa-msg mfa-msg-error" id="mfa-msg-error" role="alert" hidden></p>
+      <p class="mfa-msg mfa-msg-ok" id="mfa-msg-ok" role="status" hidden></p>
+      <p class="mfa-detail" id="mfa-detail" hidden></p>
+    </div>
     <!-- Déconnexion -->
     <div class="profile-section">
       <h3 id="profile-logout-title">Déconnexion</h3>
@@ -283,6 +339,7 @@
 <script defer src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script defer src="i18n.js"></script>
 <script defer src="js/deblock-auth.js"></script>
+<script defer src="js/mfa.js"></script>
 <script defer src="script.js"></script>
   <!-- 100% privacy-first analytics -->
 <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
