@@ -167,5 +167,19 @@
       "fr": "Ajoute la Mace : une arme lourde dont les dégâts varient en fonction de la hauteur de chute avant l'impact.",
       "en": "Adds the Mace: a heavy weapon whose damage scales with how far you fall before hitting."
     }
+    },
+  {
+    "id": "screens",
+    "new": true,
+    "category": "mod",
+    "name": "Screens",
+    "author": "Khoryk",
+    "discord": "player_665",
+    "image": "https://multidb.vercel.app/images/screens.jpg",
+    "download": "https://multidb-cdn.pages.dev/screens.zip",
+    "description": {
+      "fr": "Ajoute un écran et un contrôleur d'écran ; vous pouvez créer vos propres animations 32x32 via du code.",
+      "en": "Adds a screen and screen controller; you can create your own 32x32 animations via code"
     }
+  }
 ]
