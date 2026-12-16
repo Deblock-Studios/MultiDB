@@ -191,5 +191,10 @@
   "notfound-title": "Page introuvable — MultiDB",
   "notfound-heading": "Oups, cette page n'existe pas…",
   "notfound-text": "La page demandée est introuvable. Elle a peut-être été déplacée ou supprimée.",
-  "notfound-home": "Retour à l'accueil"
+  "notfound-home": "Retour à l'accueil",
+  "author-stat-mods": "mods / packs de textures",
+  "author-stat-downloads": "téléchargements",
+  "author-stat-rating": "note moyenne",
+  "author-mods-title": "Ses mods et packs de textures",
+  "author-not-found": "Auteur introuvable."
 }

@@ -191,5 +191,10 @@
   "notfound-title": "Page not found — MultiDB",
   "notfound-heading": "Oops, this page does not exist…",
   "notfound-text": "The requested page could not be found. It may have been moved or deleted.",
-  "notfound-home": "Back to home"
+  "notfound-home": "Back to home",
+  "author-stat-mods": "mods / texture packs",
+  "author-stat-downloads": "downloads",
+  "author-stat-rating": "average rating",
+  "author-mods-title": "Their mods and texture packs",
+  "author-not-found": "Author not found."
 }
