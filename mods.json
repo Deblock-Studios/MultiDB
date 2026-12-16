@@ -180,5 +180,31 @@
       "fr": "Ajoute un écran et un contrôleur d'écran ; vous pouvez créer vos propres animations 32x32 via du code.",
       "en": "Adds a screen and screen controller; you can create your own 32x32 animations via code"
     }
+  },
+ {
+    "id": "shorterknifes",
+    "new": true,
+    "category": "texture",
+    "name": "ShorterKnifes",
+    "author": "Anonym",
+    "image": "https://multidb.vercel.app/images/shorterknifes.jpg",
+    "download": "https://multidb-cdn.pages.dev/shorterknifes.zip",
+    "description": {
+      "fr": "Rend vos épées plus petites, comme des couteaux.",
+      "en": "Make your swords smaller, like knifes."
+    }
+  },
+ {
+    "id": "clearglass",
+    "new": true,
+    "category": "texture",
+    "name": "Clear Glass",
+    "author": "Anonym",
+    "image": "https://multidb.vercel.app/images/clearglass.jpg",
+    "download": "https://multidb-cdn.pages.dev/clearglass.zip",
+    "description": {
+      "fr": "Rend votre vitres transparentes.",
+      "en": "Make glass transparent."
+    }
   }
 ]
