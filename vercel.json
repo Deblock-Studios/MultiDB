@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/mod.js": {
-      "includeFiles": ["index.html", "mods.json"]
+      "includeFiles": "{index.html,mods.json}"
     }
   },
   "rewrites": [
