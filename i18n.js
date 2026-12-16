@@ -1,7 +1,7 @@
 /* ── MultiDB — moteur i18n ──
    Les traductions ne sont PAS dans ce fichier : elles sont dans /locales/<code>.json
-   (une entrée par clé). Le site est proposé en français et en anglais ; le moteur
-   est identique à celui de MultiCraft Info et accepte d'autres langues (il suffit
+   (une entrée par clé). Les langues disponibles sont les mêmes que celles de
+   MultiCraft Info ; le moteur est identique et accepte d'autres langues (il suffit
    d'ajouter un fichier locales/<code>.json et une ligne dans LANGUAGES).
 
    HTML (appliqué automatiquement au chargement et à chaque changement de langue) :
@@ -25,12 +25,30 @@
   'use strict';
 
   /* ── Langues disponibles ──
-     Le site est en français et en anglais uniquement.
+     Même liste que MultiCraft Info. Certaines variantes partagent le fichier
+     d'une langue de base (es-MX → es, pt-BR → pt).
      Pour ajouter une langue plus tard : créer locales/<code>.json et ajouter
      une ligne ici (le sélecteur se met à jour tout seul). */
   const LANGUAGES = [
     { code: 'fr', flag: '🇫🇷', name: 'Français' },
     { code: 'en', flag: '🇬🇧', name: 'English' },
+    { code: 'es', flag: '🇪🇸', name: 'Español' },
+    { code: 'es-MX', flag: '🇲🇽', name: 'Español (México)', file: 'es' },
+    { code: 'de', flag: '🇩🇪', name: 'Deutsch' },
+    { code: 'pt-BR', flag: '🇧🇷', name: 'Português (Brasil)', file: 'pt' },
+    { code: 'nl', flag: '🇳🇱', name: 'Nederlands' },
+    { code: 'ru', flag: '🇷🇺', name: 'Русский' },
+    { code: 'uk', flag: '🇺🇦', name: 'Українська' },
+    { code: 'tr', flag: '🇹🇷', name: 'Türkçe' },
+    { code: 'zh', flag: '🇨🇳', name: '中文' },
+    { code: 'ja', flag: '🇯🇵', name: '日本語' },
+    { code: 'ko', flag: '🇰🇷', name: '한국어' },
+    { code: 'hi', flag: '🇮🇳', name: 'हिन्दी' },
+    { code: 'bn', flag: '🇧🇩', name: 'বাংলা' },
+    { code: 'ar', flag: '🇸🇦', name: 'العربية' },
+    { code: 'id', flag: '🇮🇩', name: 'Bahasa Indonesia' },
+    { code: 'br', flag: '🏴', name: 'Brezhoneg' },
+    { code: 'nrm', flag: '🏴', name: 'Cauchois' },
   ];
 
   const LANGUAGE_BY_CODE = {};
@@ -166,6 +184,7 @@
 
   function applyTranslations() {
     document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang.toLowerCase().split('-')[0] === 'ar' ? 'rtl' : 'ltr';
 
     DOM_BINDINGS.forEach(function (binding) {
       const attr = binding[0];

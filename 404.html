@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+  (function () {
+    try {
+      var theme = localStorage.getItem('multidb-theme');
+      if (theme === 'light' || theme === 'material') document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
 <title data-i18n="notfound-title">Page introuvable — MultiDB</title>
 <meta name="description" content="MultiDB — Page introuvable.">
 <meta name="robots" content="noindex">

@@ -196,5 +196,10 @@
   "author-stat-downloads": "téléchargements",
   "author-stat-rating": "note moyenne",
   "author-mods-title": "Ses mods et packs de textures",
-  "author-not-found": "Auteur introuvable."
+  "author-not-found": "Auteur introuvable.",
+  "tags-filter-label": "Filtrer par tag :",
+  "theme-label": "Thème du site",
+  "theme-dark": "Sombre",
+  "theme-light": "Clair",
+  "theme-material": "Material 3 Expressive"
 }

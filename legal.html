@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+  (function () {
+    try {
+      var theme = localStorage.getItem('multidb-theme');
+      if (theme === 'light' || theme === 'material') document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
 <title>Legal — MultiDB</title>
 <meta name="description" content="Legal notice and privacy policy for MultiDB, the community store of mods and textures for MultiCraft.">
 <link rel="stylesheet" href="style.css">
@@ -265,10 +273,10 @@
       return (browserLang === 'en' || browserLang === 'fr') ? browserLang : 'fr';
     }
 
-    function setLanguage(lang) {
+    function setLanguage(lang, keepStored) {
       if (lang !== 'en' && lang !== 'fr') return;
       currentLang = lang;
-      localStorage.setItem('multidb-lang', lang);
+      if (!keepStored) localStorage.setItem('multidb-lang', lang);
       document.documentElement.lang = lang;
       document.title = t('page-title');
       document.getElementById('legal-title').textContent = t('title');
@@ -296,7 +304,7 @@
       });
     });
 
-    setLanguage(currentLang);
+    setLanguage(currentLang, true);
 
     // Survey popup
     var surveyOverlay = document.getElementById('survey-overlay');

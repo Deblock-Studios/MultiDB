@@ -6,7 +6,33 @@
 const fs = require('fs');
 const path = require('path');
 
-const mods = require('../mods.json');
+const CATALOG_URL = 'https://multidb-cdn.pages.dev/mods.json';
+
+let localMods = [];
+try { localMods = require('../mods.json'); } catch (e) { localMods = []; }
+
+let cdnCache = { data: null, at: 0 };
+
+// Catalogue depuis le CDN ; repli sur le mods.json local si le CDN échoue.
+async function loadMods() {
+  if (cdnCache.data && Date.now() - cdnCache.at < 60000) return cdnCache.data;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(function () { controller.abort(); }, 2500);
+    const res = await fetch(CATALOG_URL, {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error('Invalid format');
+    cdnCache = { data: data, at: Date.now() };
+    return data;
+  } catch (e) {
+    return Array.isArray(localMods) ? localMods : [];
+  }
+}
 
 let templateCache = null;
 function getTemplate() {
@@ -57,6 +83,7 @@ function injectMeta(html, tags, title, description) {
 }
 
 module.exports = async function handler(req, res) {
+  const mods = await loadMods();
   const template = getTemplate();
   const queryId = req.query && req.query.id;
   let id = Array.isArray(queryId) ? queryId[0] : queryId;

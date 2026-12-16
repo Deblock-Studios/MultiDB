@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+  (function () {
+    try {
+      var theme = localStorage.getItem('multidb-theme');
+      if (theme === 'light' || theme === 'material') document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
 <title id="page-title">MultiDB — Mods & Textures pour MultiCraft</title>
 <meta name="description" id="page-description" content="MultiDB, le store communautaire de mods et textures pour MultiCraft.">
 <meta property="og:type" content="website">
@@ -17,6 +25,9 @@
 <meta name="twitter:description" content="MultiDB, le store communautaire de mods et textures pour MultiCraft.">
 <meta name="twitter:image" content="https://multidb.vercel.app/icon.png">
 <meta name="google-site-verification" content="StuE6oomFtFn4pFJ5taW9_EfONIFjCqAtrxFwFtbaLA" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -35,6 +46,11 @@
     <div class="search-bar" id="search-wrapper">
       <span class="search-icon">🔍</span>
       <input type="text" id="search-input" placeholder="Rechercher un mod, un auteur…" autocomplete="off">
+    </div>
+    <div class="theme-switcher" id="theme-switcher" role="group" aria-label="Thème du site">
+      <button type="button" class="theme-btn" data-theme-choice="dark" aria-label="Sombre" title="Sombre" aria-pressed="true">☾</button>
+      <button type="button" class="theme-btn" data-theme-choice="light" aria-label="Clair" title="Clair" aria-pressed="false">☀</button>
+      <button type="button" class="theme-btn" data-theme-choice="material" aria-label="Material 3 Expressive" title="Material 3 Expressive" aria-pressed="false">✦</button>
     </div>
     <div class="lang-switcher" id="lang-switcher" aria-label="Language / Langue"></div>
     <div id="deblock-auth-widget" class="deblock-auth-widget">
@@ -89,6 +105,8 @@
       <button type="button" class="btn-post-mod" id="post-mod-btn">Poster un mod</button>
       <a href="tuto.html" class="btn-tuto" id="tuto-btn">📖 Tutoriel</a>
     </div>
+
+    <div class="tag-filters" id="tag-filters" role="group" hidden></div>
 
     <div class="active-filters" id="active-filters" hidden></div>
 

@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+  (function () {
+    try {
+      var theme = localStorage.getItem('multidb-theme');
+      if (theme === 'light' || theme === 'material') document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
 <title>Tutoriel — MultiDB</title>
 <meta name="description" content="Tutoriel interactif pour installer des mods et textures sur MultiCraft.">
 <link rel="stylesheet" href="style.css">
@@ -723,10 +731,10 @@
       .split('&lt;mod folder name&gt;').join(folder);
   }
 
-  function setLanguage(lang) {
+  function setLanguage(lang, keepStored) {
     if (lang !== 'en' && lang !== 'fr') return;
     currentLang = lang;
-    localStorage.setItem('multidb-lang', lang);
+    if (!keepStored) localStorage.setItem('multidb-lang', lang);
     langBtns.forEach(function (btn) {
       if (btn.getAttribute('data-lang') === lang) {
         btn.classList.add('active');
@@ -864,8 +872,8 @@
 
   // ========== INIT ==========
   var savedLang = localStorage.getItem('multidb-lang');
-  currentLang = savedLang || detectLanguage();
-  setLanguage(currentLang);
+  currentLang = (savedLang === 'en' || savedLang === 'fr') ? savedLang : detectLanguage();
+  setLanguage(currentLang, true);
   goToStep(1);
 
   // Tutoriel personnalisé : tuto.html?mod=<id> (bouton « Comment l'installer »).
@@ -874,11 +882,26 @@
     try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
     var modId = params.get('mod');
     if (!modId) return;
-    fetch('mods.json')
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
+    var CATALOG_URL = 'https://multidb-cdn.pages.dev/mods.json';
+    function loadCatalog() {
+      return fetch(CATALOG_URL, { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then(function (text) { return JSON.parse(text); })
+        .then(function (data) {
+          if (!Array.isArray(data)) throw new Error('Format invalide');
+          return data;
+        })
+        .catch(function () {
+          return fetch('mods.json').then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          });
+        });
+    }
+    loadCatalog()
       .then(function (list) {
         if (!Array.isArray(list)) return;
         var found = null;

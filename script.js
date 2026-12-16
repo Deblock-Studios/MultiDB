@@ -1,5 +1,6 @@
 // ===== MultiDB =====
-// Charge la liste des mods/textures depuis mods.json
+// Charge la liste des mods/textures depuis le CDN (multidb-cdn/mods.json),
+// avec repli sur le mods.json local si le CDN est indisponible.
 // Gère l'affichage (liste + page détail), la recherche, la traduction et les filtres
 
 (function () {
@@ -206,7 +207,12 @@
       'author-stat-downloads': 'téléchargements',
       'author-stat-rating': 'note moyenne',
       'author-mods-title': 'Ses mods et packs de textures',
-      'author-not-found': 'Auteur introuvable.'
+      'author-not-found': 'Auteur introuvable.',
+      'tags-filter-label': 'Filtrer par tag :',
+      'theme-label': 'Thème du site',
+      'theme-dark': 'Sombre',
+      'theme-light': 'Clair',
+      'theme-material': 'Material 3 Expressive'
     },
     en: {
       'hero-title-start': 'Mods',
@@ -407,7 +413,12 @@
       'author-stat-downloads': 'downloads',
       'author-stat-rating': 'average rating',
       'author-mods-title': 'Their mods and texture packs',
-      'author-not-found': 'Author not found.'
+      'author-not-found': 'Author not found.',
+      'tags-filter-label': 'Filter by tag:',
+      'theme-label': 'Site theme',
+      'theme-dark': 'Dark',
+      'theme-light': 'Light',
+      'theme-material': 'Material 3 Expressive'
     }
   };
 
@@ -453,7 +464,8 @@
   var authorContent = document.getElementById('author-profile-content');
   var filterButtons = document.querySelectorAll('.filter-btn');
   var activeFiltersEl = document.getElementById('active-filters');
-  var currentTag = '';
+  var tagFiltersEl = document.getElementById('tag-filters');
+  var currentTags = [];
   var currentAuthor = '';
   var lastListQuery = '';
   var galleryImages = [];
@@ -597,6 +609,7 @@
     var surveyCloseEl = document.getElementById('survey-close');
     if (surveyCloseEl) surveyCloseEl.setAttribute('aria-label', t('post-mod-close'));
     applyAccountTranslations();
+    if (typeof syncThemeButtons === 'function') syncThemeButtons();
   }
 
 
@@ -728,7 +741,7 @@
     searchInput.value = params.get('q') || '';
     var cat = params.get('cat') || 'all';
     currentFilter = VALID_FILTERS.indexOf(cat) === -1 ? 'all' : cat;
-    currentTag = params.get('tag') || '';
+    currentTags = String(params.get('tag') || '').split(',').map(function (s) { return s.trim(); }).filter(function (s, i, arr) { return s && arr.indexOf(s) === i; });
     currentAuthor = params.get('author') || '';
     var sortSelect = document.getElementById('sort-select');
     var sort = params.get('sort') || '';
@@ -744,7 +757,7 @@
     var q = (searchInput.value || '').trim();
     if (q) params.set('q', q);
     if (currentFilter && currentFilter !== 'all') params.set('cat', currentFilter);
-    if (currentTag) params.set('tag', currentTag);
+    if (currentTags.length) params.set('tag', currentTags.join(','));
     if (currentAuthor) params.set('author', currentAuthor);
     if (currentSort && currentSort !== 'downloads-desc') params.set('sort', currentSort);
     var s = params.toString();
@@ -773,20 +786,63 @@
   }
 
   function setTagFilter(tag) {
-    currentTag = tag || '';
+    currentTags = tag ? [tag] : [];
     currentAuthor = '';
     currentFilter = 'all';
     setFilterButtonsActive();
     goToListWithFilters();
   }
 
+  function toggleTagFilter(tag) {
+    if (!tag) return;
+    var idx = currentTags.indexOf(tag);
+    if (idx === -1) currentTags.push(tag); else currentTags.splice(idx, 1);
+    renderList(searchInput.value);
+    syncListUrl();
+  }
+
+  // Barre de tags sur l'accueil : plusieurs tags peuvent être actifs à la fois.
+  function renderTagFilters() {
+    if (!tagFiltersEl) return;
+    if (!mods.length) {
+      tagFiltersEl.hidden = true;
+      tagFiltersEl.innerHTML = '';
+      return;
+    }
+    var seen = {};
+    var available = [];
+    Object.keys(KNOWN_TAGS).forEach(function (tag) {
+      var exists = mods.some(function (m) { return getModTags(m).indexOf(tag) !== -1; });
+      if (exists) { seen[tag] = true; available.push(tag); }
+    });
+    mods.forEach(function (m) {
+      getModTags(m).forEach(function (tag) {
+        if (!seen[tag]) { seen[tag] = true; available.push(tag); }
+      });
+    });
+    if (!available.length) {
+      tagFiltersEl.hidden = true;
+      tagFiltersEl.innerHTML = '';
+      return;
+    }
+    tagFiltersEl.hidden = false;
+    tagFiltersEl.setAttribute('aria-label', t('tags-filter-label'));
+    tagFiltersEl.innerHTML =
+      '<span class="tag-filters-label">' + escapeHtml(t('tags-filter-label')) + '</span>' +
+      available.map(function (tag) {
+        var active = currentTags.indexOf(tag) !== -1;
+        return '<button type="button" class="tag-filter-btn' + (active ? ' active' : '') + '" data-filter-tag="' + escapeHtml(tag) +
+          '" aria-pressed="' + (active ? 'true' : 'false') + '">' + escapeHtml(tagLabel(tag)) + '</button>';
+      }).join('');
+  }
+
   function renderActiveFilters() {
     if (!activeFiltersEl) return;
     var html = '';
-    if (currentTag) {
-      html += '<span class="active-filter-chip"><span>' + escapeHtml(t('tag-label')) + ' : ' + escapeHtml(tagLabel(currentTag)) + '</span>' +
-        '<button type="button" class="active-filter-remove" data-remove-filter="tag" aria-label="' + escapeHtml(t('filter-remove')) + '">✕</button></span>';
-    }
+    currentTags.forEach(function (tag) {
+      html += '<span class="active-filter-chip"><span>' + escapeHtml(t('tag-label')) + ' : ' + escapeHtml(tagLabel(tag)) + '</span>' +
+        '<button type="button" class="active-filter-remove" data-remove-filter="tag" data-remove-tag="' + escapeHtml(tag) + '" aria-label="' + escapeHtml(t('filter-remove')) + '">✕</button></span>';
+    });
     if (currentAuthor) {
       html += '<span class="active-filter-chip"><span>' + escapeHtml(t('author-filter-label')) + ' : ' + escapeHtml(currentAuthor) + '</span>' +
         '<button type="button" class="active-filter-remove" data-remove-filter="author" aria-label="' + escapeHtml(t('filter-remove')) + '">✕</button></span>';
@@ -854,7 +910,7 @@
 
       var matchesFilter = currentFilter === 'all' ||
         (currentFilter === 'favorites' ? isFavorite(mod.id) : mod.category === currentFilter);
-      var matchesTag = !currentTag || tags.indexOf(currentTag) !== -1;
+      var matchesTag = currentTags.every(function (t) { return tags.indexOf(t) !== -1; });
       var matchesAuthor = !currentAuthor ||
         (mod.author || '').toLowerCase() === currentAuthor.toLowerCase();
 
@@ -862,6 +918,7 @@
     });
 
     renderActiveFilters();
+    renderTagFilters();
 
     if (mods.length === 0 && !loadError) {
       modsListEl.innerHTML =
@@ -881,7 +938,7 @@
     modsCountEl.textContent = filtered.length + ' ' + countText;
 
     if (filtered.length === 0) {
-      var emptyText = (currentFilter === 'favorites' && !q && !currentTag && !currentAuthor)
+      var emptyText = (currentFilter === 'favorites' && !q && !currentTags.length && !currentAuthor)
         ? t('favorites-empty')
         : t('no-results');
       modsListEl.innerHTML =
@@ -2505,10 +2562,22 @@
       var btn = e.target.closest('[data-remove-filter]');
       if (!btn) return;
       var which = btn.getAttribute('data-remove-filter');
-      if (which === 'tag') currentTag = '';
+      if (which === 'tag') {
+        var removeTag = btn.getAttribute('data-remove-tag');
+        if (removeTag) currentTags = currentTags.filter(function (tg) { return tg !== removeTag; });
+        else currentTags = [];
+      }
       if (which === 'author') currentAuthor = '';
       renderList(searchInput.value);
       syncListUrl();
+    });
+  }
+
+  if (tagFiltersEl) {
+    tagFiltersEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-filter-tag]');
+      if (!btn) return;
+      toggleTagFilter(btn.getAttribute('data-filter-tag'));
     });
   }
 
@@ -2797,6 +2866,46 @@
     });
   }
 
+  // ========== THÈMES (Sombre, Clair, Material 3 Expressive) ==========
+
+  var THEME_KEY = 'multidb-theme';
+  var themeButtons = document.querySelectorAll('[data-theme-choice]');
+
+  function currentTheme() {
+    var theme = document.documentElement.getAttribute('data-theme');
+    return theme === 'light' || theme === 'material' ? theme : 'dark';
+  }
+
+  function syncThemeButtons() {
+    var current = currentTheme();
+    var group = document.getElementById('theme-switcher');
+    if (group) group.setAttribute('aria-label', t('theme-label'));
+    themeButtons.forEach(function (btn) {
+      var choice = btn.getAttribute('data-theme-choice');
+      var on = choice === current;
+      var label = t(choice === 'light' ? 'theme-light' : choice === 'material' ? 'theme-material' : 'theme-dark');
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    });
+  }
+
+  function applyTheme(theme) {
+    if (theme !== 'light' && theme !== 'material') theme = 'dark';
+    if (theme === 'dark') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* stockage indisponible */ }
+    syncThemeButtons();
+  }
+
+  themeButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applyTheme(btn.getAttribute('data-theme-choice'));
+    });
+  });
+  syncThemeButtons();
+
   // ========== MODALE "POSTER UN MOD" ==========
 
   var postModBtn = document.getElementById('post-mod-btn');
@@ -2829,11 +2938,35 @@
 
   // ========== CHARGEMENT DES DONNÉES ==========
 
-  fetch('mods.json')
-    .then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
-    })
+  var CATALOG_URL = 'https://multidb-cdn.pages.dev/mods.json';
+  var LOCAL_CATALOG_URL = 'mods.json';
+
+  // Le catalogue vient du CDN. Si le CDN renvoie une erreur ou autre chose que
+  // du JSON (ex. page HTML), on retombe sur le mods.json du dépôt.
+  function loadCatalog() {
+    return fetch(CATALOG_URL, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function (text) {
+        return JSON.parse(text);
+      })
+      .then(function (data) {
+        if (!Array.isArray(data)) throw new Error('Format invalide');
+        return data;
+      })
+      .catch(function (err) {
+        console.warn('[MultiDB] Catalogue CDN indisponible, repli sur mods.json local :', err && err.message ? err.message : err);
+        return fetch(LOCAL_CATALOG_URL)
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          });
+      });
+  }
+
+  loadCatalog()
     .then(function (data) {
       mods = Array.isArray(data) ? data : [];
       whenI18nReady().then(function () {
