@@ -164,7 +164,44 @@
       'reviews-count-suffix': 'avis',
       'reviews-connect-prompt': 'Connectez-vous pour laisser un avis.',
       'reviews-load-error': 'Impossible de charger les avis.',
-      'review-submit-btn': 'Publier'
+      'review-submit-btn': 'Publier',
+      // Favoris, tags, partage, galerie
+      'filter-favorites': '♥ Favoris',
+      'favorites-add': 'Ajouter aux favoris',
+      'favorites-remove': 'Retirer des favoris',
+      'favorites-empty': "Aucun favori pour le moment. Clique sur le cœur d'un mod pour l'ajouter ici.",
+      'downloaded-badge': 'Téléchargé',
+      'tag-label': 'Tag',
+      'author-filter-label': 'Auteur',
+      'filter-remove': 'Retirer le filtre',
+      'share-button': '🔗 Partager',
+      'share-title': 'Partager ce mod',
+      'share-copy': 'Copier le lien',
+      'share-copied': 'Lien copié !',
+      'share-native': 'Partager…',
+      'share-qr-unavailable': "Le QR code n'a pas pu être chargé.",
+      'share-qr-label': 'QR code vers la page du mod',
+      'mod-tuto-button': "📖 Comment l'installer",
+      'similar-title': 'Mods similaires',
+      'gallery-prev': 'Image précédente',
+      'gallery-next': 'Image suivante',
+      'gallery-image-alt': 'Image de présentation de',
+      'tag-ores': 'Minerais',
+      'tag-tools': 'Outils',
+      'tag-armor': 'Armures',
+      'tag-weapons': 'Armes',
+      'tag-blocks': 'Blocs',
+      'tag-glass': 'Verre',
+      'tag-bricks': 'Briques',
+      'tag-items': 'Objets',
+      'tag-particles': 'Particules',
+      'tag-visibility': 'Visibilité',
+      'tag-world': 'Monde',
+      'tag-chest': 'Coffre',
+      'tag-textures': 'Textures',
+      'tag-game': 'Jeu',
+      'tag-animations': 'Animations',
+      'tag-code': 'Code'
     },
     en: {
       'hero-title-start': 'Mods',
@@ -323,7 +360,44 @@
       'reviews-count-suffix': 'reviews',
       'reviews-connect-prompt': 'Log in to leave a review.',
       'reviews-load-error': 'Unable to load reviews.',
-      'review-submit-btn': 'Publish'
+      'review-submit-btn': 'Publish',
+      // Favorites, tags, share, gallery
+      'filter-favorites': '♥ Favorites',
+      'favorites-add': 'Add to favorites',
+      'favorites-remove': 'Remove from favorites',
+      'favorites-empty': 'No favorites yet. Click the heart on a mod to add it here.',
+      'downloaded-badge': 'Downloaded',
+      'tag-label': 'Tag',
+      'author-filter-label': 'Author',
+      'filter-remove': 'Remove filter',
+      'share-button': '🔗 Share',
+      'share-title': 'Share this mod',
+      'share-copy': 'Copy link',
+      'share-copied': 'Link copied!',
+      'share-native': 'Share…',
+      'share-qr-unavailable': 'The QR code could not be loaded.',
+      'share-qr-label': 'QR code for the mod page',
+      'mod-tuto-button': '📖 How to install',
+      'similar-title': 'Similar mods',
+      'gallery-prev': 'Previous image',
+      'gallery-next': 'Next image',
+      'gallery-image-alt': 'Preview image of',
+      'tag-ores': 'Ores',
+      'tag-tools': 'Tools',
+      'tag-armor': 'Armor',
+      'tag-weapons': 'Weapons',
+      'tag-blocks': 'Blocks',
+      'tag-glass': 'Glass',
+      'tag-bricks': 'Bricks',
+      'tag-items': 'Items',
+      'tag-particles': 'Particles',
+      'tag-visibility': 'Visibility',
+      'tag-world': 'World',
+      'tag-chest': 'Chest',
+      'tag-textures': 'Textures',
+      'tag-game': 'Game',
+      'tag-animations': 'Animations',
+      'tag-code': 'Code'
     }
   };
 
@@ -366,6 +440,101 @@
   var pageAccount = document.getElementById('page-account');
   var pageProfile = document.getElementById('page-profile');
   var filterButtons = document.querySelectorAll('.filter-btn');
+  var activeFiltersEl = document.getElementById('active-filters');
+  var currentTag = '';
+  var currentAuthor = '';
+  var lastListQuery = '';
+  var galleryImages = [];
+  var galleryIndex = 0;
+
+  // ========== FAVORIS & TÉLÉCHARGÉS (localStorage) ==========
+
+  var FAVORITES_KEY = 'multidb-favorites';
+  var DOWNLOADED_KEY = 'multidb-downloaded';
+
+  function readIdList(key) {
+    try {
+      var raw = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(raw) ? raw.filter(function (x) { return typeof x === 'string'; }) : [];
+    } catch (e) { return []; }
+  }
+
+  function writeIdList(key, list) {
+    try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) { /* stockage indisponible */ }
+  }
+
+  var favoriteIds = readIdList(FAVORITES_KEY);
+  var downloadedIds = readIdList(DOWNLOADED_KEY);
+
+  function isFavorite(id) { return favoriteIds.indexOf(id) !== -1; }
+  function isDownloaded(id) { return downloadedIds.indexOf(id) !== -1; }
+
+  function setFavoriteButtonState(btn, id) {
+    var fav = isFavorite(id);
+    btn.classList.toggle('active', fav);
+    btn.setAttribute('aria-pressed', fav ? 'true' : 'false');
+    var label = btn.querySelector('.fav-toggle-label');
+    if (label) label.textContent = fav ? t('favorites-remove') : t('favorites-add');
+    btn.setAttribute('aria-label', fav ? t('favorites-remove') : t('favorites-add'));
+  }
+
+  function toggleFavorite(id) {
+    if (!id) return;
+    var idx = favoriteIds.indexOf(id);
+    if (idx === -1) favoriteIds.push(id); else favoriteIds.splice(idx, 1);
+    writeIdList(FAVORITES_KEY, favoriteIds);
+    renderList(searchInput.value);
+    syncListUrl();
+    var favBtn = document.getElementById('fav-toggle-btn');
+    if (favBtn && favBtn.getAttribute('data-fav-id') === id) setFavoriteButtonState(favBtn, id);
+  }
+
+  function markDownloaded(id) {
+    if (!id || isDownloaded(id)) return;
+    downloadedIds.push(id);
+    writeIdList(DOWNLOADED_KEY, downloadedIds);
+    renderList(searchInput.value);
+    var badge = document.getElementById('mod-detail-downloaded');
+    if (badge) badge.hidden = false;
+  }
+
+  // ========== TAGS ==========
+
+  var KNOWN_TAGS = {
+    ores: 1, tools: 1, armor: 1, weapons: 1, blocks: 1, glass: 1, bricks: 1,
+    items: 1, particles: 1, visibility: 1, world: 1, chest: 1, textures: 1,
+    game: 1, animations: 1, code: 1
+  };
+
+  function getModTags(mod) {
+    if (!mod || !Array.isArray(mod.tags)) return [];
+    return mod.tags.filter(function (tag) { return typeof tag === 'string' && tag; });
+  }
+
+  function tagLabel(tag) {
+    if (KNOWN_TAGS[tag]) {
+      var translated = t('tag-' + tag);
+      if (translated !== 'tag-' + tag) return translated;
+    }
+    var str = String(tag || '');
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  function tagChipHtml(tag, extraClass) {
+    return '<button type="button" class="tag-chip' + (extraClass ? ' ' + extraClass : '') +
+      '" data-tag="' + escapeHtml(tag) + '">' + escapeHtml(tagLabel(tag)) + '</button>';
+  }
+
+  function getModImages(mod) {
+    var list = [];
+    if (mod && mod.image) list.push(mod.image);
+    if (mod && Array.isArray(mod.images)) {
+      mod.images.forEach(function (src) {
+        if (typeof src === 'string' && src && list.indexOf(src) === -1) list.push(src);
+      });
+    }
+    return list;
+  }
 
   // ========== MISE À JOUR DE L'INTERFACE ==========
 
@@ -381,6 +550,7 @@
       else if (category === 'mod') btn.textContent = t('filter-mods');
       else if (category === 'texture') btn.textContent = t('filter-textures');
       else if (category === 'game') btn.textContent = t('filter-games');
+      else if (category === 'favorites') btn.textContent = t('filter-favorites');
     });
     var sortLabelEl = document.getElementById('sort-label');
     if (sortLabelEl) sortLabelEl.textContent = t('sort-label');
@@ -529,21 +699,121 @@
     });
   }
 
+  // ========== FILTRES PARTAGEABLES (URL) ==========
+
+  var VALID_FILTERS = ['all', 'mod', 'texture', 'game', 'favorites'];
+
+  function setFilterButtonsActive() {
+    filterButtons.forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-category') === currentFilter);
+    });
+  }
+
+  function applyListParams(search) {
+    var params = new URLSearchParams(search || '');
+    searchInput.value = params.get('q') || '';
+    var cat = params.get('cat') || 'all';
+    currentFilter = VALID_FILTERS.indexOf(cat) === -1 ? 'all' : cat;
+    currentTag = params.get('tag') || '';
+    currentAuthor = params.get('author') || '';
+    var sortSelect = document.getElementById('sort-select');
+    var sort = params.get('sort') || '';
+    if (sort && sortSelect) {
+      var exists = Array.prototype.some.call(sortSelect.options, function (opt) { return opt.value === sort; });
+      if (exists) { currentSort = sort; sortSelect.value = sort; }
+    }
+    setFilterButtonsActive();
+  }
+
+  function buildListQuery() {
+    var params = new URLSearchParams();
+    var q = (searchInput.value || '').trim();
+    if (q) params.set('q', q);
+    if (currentFilter && currentFilter !== 'all') params.set('cat', currentFilter);
+    if (currentTag) params.set('tag', currentTag);
+    if (currentAuthor) params.set('author', currentAuthor);
+    if (currentSort && currentSort !== 'downloads-desc') params.set('sort', currentSort);
+    var s = params.toString();
+    return s ? '?' + s : '';
+  }
+
+  function syncListUrl() {
+    if (modIdFromPath()) return;
+    var hash = window.location.hash || '';
+    if (hash && hash !== '#/') return;
+    var query = buildListQuery();
+    lastListQuery = query;
+    try { history.replaceState({}, '', '/' + query); } catch (e) { /* ignore */ }
+  }
+
+  // Depuis une page mod, revient à la liste en gardant les filtres choisis.
+  function goToListWithFilters() {
+    if (modIdFromPath()) {
+      var query = buildListQuery();
+      try { history.pushState({}, '', '/' + query); } catch (e) { /* ignore */ }
+      route();
+    } else {
+      renderList(searchInput.value);
+      syncListUrl();
+    }
+  }
+
+  function setTagFilter(tag) {
+    currentTag = tag || '';
+    currentAuthor = '';
+    currentFilter = 'all';
+    setFilterButtonsActive();
+    goToListWithFilters();
+  }
+
+  function setAuthorFilter(author) {
+    currentAuthor = author || '';
+    currentTag = '';
+    currentFilter = 'all';
+    setFilterButtonsActive();
+    goToListWithFilters();
+  }
+
+  function renderActiveFilters() {
+    if (!activeFiltersEl) return;
+    var html = '';
+    if (currentTag) {
+      html += '<span class="active-filter-chip"><span>' + escapeHtml(t('tag-label')) + ' : ' + escapeHtml(tagLabel(currentTag)) + '</span>' +
+        '<button type="button" class="active-filter-remove" data-remove-filter="tag" aria-label="' + escapeHtml(t('filter-remove')) + '">✕</button></span>';
+    }
+    if (currentAuthor) {
+      html += '<span class="active-filter-chip"><span>' + escapeHtml(t('author-filter-label')) + ' : ' + escapeHtml(currentAuthor) + '</span>' +
+        '<button type="button" class="active-filter-remove" data-remove-filter="author" aria-label="' + escapeHtml(t('filter-remove')) + '">✕</button></span>';
+    }
+    activeFiltersEl.innerHTML = html;
+    activeFiltersEl.hidden = !html;
+  }
+
   // ========== RENDU DE LA LISTE ==========
 
   function renderList(query) {
     var q = (query || '').trim().toLowerCase();
 
     var filtered = mods.filter(function (mod) {
+      var tags = getModTags(mod);
       var matchesQuery = !q ||
         (mod.name || '').toLowerCase().indexOf(q) !== -1 ||
         (mod.author || '').toLowerCase().indexOf(q) !== -1 ||
-        getLocalizedText(mod.description).toLowerCase().indexOf(q) !== -1;
+        getLocalizedText(mod.description).toLowerCase().indexOf(q) !== -1 ||
+        tags.some(function (tag) {
+          return tag.toLowerCase().indexOf(q) !== -1 || tagLabel(tag).toLowerCase().indexOf(q) !== -1;
+        });
 
-      var matchesFilter = currentFilter === 'all' || mod.category === currentFilter;
+      var matchesFilter = currentFilter === 'all' ||
+        (currentFilter === 'favorites' ? isFavorite(mod.id) : mod.category === currentFilter);
+      var matchesTag = !currentTag || tags.indexOf(currentTag) !== -1;
+      var matchesAuthor = !currentAuthor ||
+        (mod.author || '').toLowerCase() === currentAuthor.toLowerCase();
 
-      return matchesQuery && matchesFilter;
+      return matchesQuery && matchesFilter && matchesTag && matchesAuthor;
     });
+
+    renderActiveFilters();
 
     if (mods.length === 0 && !loadError) {
       modsListEl.innerHTML =
@@ -563,16 +833,22 @@
     modsCountEl.textContent = filtered.length + ' ' + countText;
 
     if (filtered.length === 0) {
+      var emptyText = (currentFilter === 'favorites' && !q && !currentTag && !currentAuthor)
+        ? t('favorites-empty')
+        : t('no-results');
       modsListEl.innerHTML =
-        '<div class="empty-state">' + t('no-results') + '</div>';
+        '<div class="empty-state">' + emptyText + '</div>';
       return;
     }
 
     var html = sortMods(filtered)
       .map(function (mod, index) {
         var desc = getLocalizedText(mod.description);
+        var tags = getModTags(mod);
+        var fav = isFavorite(mod.id);
+        var favLabel = fav ? t('favorites-remove') : t('favorites-add');
         return (
-          '<button type="button" class="mod-card" data-id="' +
+          '<div class="mod-card" role="button" tabindex="0" data-id="' +
           escapeHtml(mod.id) +
           '" style="animation-delay:' +
           Math.min(index * 0.05, 0.4) +
@@ -586,13 +862,18 @@
           escapeHtml(mod.name) +
           '</span>' +
           (isNew(mod) ? '<span class="mod-card-new-badge">' + t('new-badge') + '</span>' : '') +
+          (isDownloaded(mod.id) ? '<span class="mod-card-downloaded-badge">' + escapeHtml(t('downloaded-badge')) + '</span>' : '') +
           '</span>' +
-          '<span class="mod-card-author">' + t('author-label') + ' ' +
+          '<button type="button" class="mod-card-author author-link" data-author="' +
           escapeHtml(mod.author) +
-          '</span>' +
+          '">' + t('author-label') + ' ' +
+          escapeHtml(mod.author) +
+          '</button>' +
           '<span class="mod-card-excerpt">' +
           escapeHtml(excerpt(desc, 140)) +
           '</span>' +
+          (tags.length ? '<span class="tag-list">' + tags.map(function (tag) { return tagChipHtml(tag); }).join('') + '</span>' : '') +
+          '<span class="mod-card-footer">' +
           buildRatingBadgeHtml(mod.id) +
           '<span class="mod-card-downloads">' +
           downloadIcon() +
@@ -601,7 +882,10 @@
           '</span>' +
           '</span>' +
           '</span>' +
-          '</button>'
+          '</span>' +
+          '<button type="button" class="fav-btn' + (fav ? ' active' : '') + '" data-fav-id="' + escapeHtml(mod.id) +
+          '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + escapeHtml(favLabel) + '" title="' + escapeHtml(favLabel) + '">♥</button>' +
+          '</div>'
         );
       })
       .join('');
@@ -610,6 +894,46 @@
   }
 
   // ========== RENDU DU DÉTAIL ==========
+
+  function renderSimilarMods(mod) {
+    var container = document.getElementById('mod-similar-section');
+    if (!container) return;
+    var tags = getModTags(mod);
+    var scored = mods.filter(function (m) { return m.id !== mod.id; })
+      .map(function (m) {
+        var score = 0;
+        if (m.category === mod.category) score += 2;
+        if (String(m.author || '').toLowerCase() === String(mod.author || '').toLowerCase()) score += 2;
+        getModTags(m).forEach(function (tag) { if (tags.indexOf(tag) !== -1) score += 1; });
+        return { mod: m, score: score };
+      })
+      .filter(function (x) { return x.score > 0; })
+      .sort(function (a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        var d = getDownloadCount(b.mod) - getDownloadCount(a.mod);
+        if (d !== 0) return d;
+        return String(a.mod.name).localeCompare(String(b.mod.name), localeTag());
+      })
+      .slice(0, 4);
+
+    if (!scored.length) {
+      container.innerHTML = '';
+      return;
+    }
+
+    container.innerHTML =
+      '<h3 class="mod-similar-title">' + t('similar-title') + '</h3>' +
+      '<div class="mod-similar-grid">' +
+      scored.map(function (x) {
+        var m = x.mod;
+        return '<button type="button" class="mod-similar-card" data-similar-id="' + escapeHtml(m.id) + '">' +
+          '<img class="mod-similar-image" src="' + escapeHtml(m.image) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' +
+          '<span class="mod-similar-name">' + escapeHtml(m.name) + '</span>' +
+          '<span class="mod-similar-meta">' + t('author-label') + ' ' + escapeHtml(m.author) + '</span>' +
+          '</button>';
+      }).join('') +
+      '</div>';
+  }
 
   function renderDetail(id) {
     var mod = findMod(id);
@@ -639,19 +963,43 @@
         '</button>';
     }
 
+    var images = getModImages(mod);
+    var hasGallery = images.length > 1;
+    galleryImages = hasGallery ? images : [];
+    galleryIndex = 0;
+
+    var galleryHtml =
+      '<div class="mod-gallery" id="mod-gallery">' +
+      '<img class="mod-detail-banner' + (hasGallery ? ' mod-gallery-clickable' : '') + '" id="mod-gallery-main" src="' +
+      escapeHtml(images[0] || '') +
+      '" alt="' + escapeHtml(t('gallery-image-alt')) + ' ' + name + '"' +
+      (hasGallery ? ' role="button" tabindex="0" data-gallery-open="0"' : '') +
+      ' onerror="this.style.display=\'none\'">' +
+      (hasGallery
+        ? '<div class="mod-gallery-thumbs">' + images.map(function (src, i) {
+          return '<button type="button" class="mod-gallery-thumb' + (i === 0 ? ' active' : '') +
+            '" data-gallery-thumb="' + i + '" aria-label="' + escapeHtml(t('gallery-image-alt')) + ' ' + name + ' (' + (i + 1) + '/' + images.length + ')">' +
+            '<img src="' + escapeHtml(src) + '" alt="" loading="lazy"></button>';
+        }).join('') + '</div>'
+        : '') +
+      '</div>';
+
+    var tags = getModTags(mod);
+    var tagsHtml = tags.length
+      ? '<div class="tag-list mod-detail-tags">' + tags.map(function (tag) { return tagChipHtml(tag, 'tag-chip-lg'); }).join('') + '</div>'
+      : '';
+    var fav = isFavorite(mod.id);
+    var favLabel = fav ? t('favorites-remove') : t('favorites-add');
+
     detailContent.innerHTML =
-      '<img class="mod-detail-banner" src="' +
-      escapeHtml(mod.image) +
-      '" alt="Image de présentation de ' +
-      name +
-      '" onerror="this.style.display=\'none\'">' +
+      galleryHtml +
       '<h1 class="mod-detail-title">' +
       name +
       '</h1>' +
       '<div class="mod-detail-meta">' +
-      '<span class="mod-detail-author">' + t('author-label') + ' ' +
-      author +
-      '</span>' +
+      '<button type="button" class="mod-detail-author author-link" data-author="' + escapeHtml(mod.author) + '">' +
+      t('author-label') + ' ' + author +
+      '</button>' +
       '<span class="mod-detail-downloads">' +
       downloadIcon() +
       '<span class="dl-count">' +
@@ -659,9 +1007,11 @@
       '</span> ' +
       (dlCount === 1 ? t('downloads-label-singular') : t('downloads-label-plural')) +
       '</span>' +
+      '<span class="mod-detail-downloaded" id="mod-detail-downloaded"' + (isDownloaded(mod.id) ? '' : ' hidden') + '>✓ ' + escapeHtml(t('downloaded-badge')) + '</span>' +
       ratingHtml +
       discordHtml +
       '</div>' +
+      tagsHtml +
       '<div class="mod-detail-description">' +
       '<h3>' + t('description-title') + '</h3>' +
       '<p>' +
@@ -673,10 +1023,19 @@
       escapeHtml(mod.download) +
       '" data-file="' +
       escapeHtml(mod.name) +
+      '" data-mod-id="' +
+      escapeHtml(mod.id) +
       '">' + t('download-button') + '</a>' +
+      '<button type="button" class="btn btn-ghost fav-toggle-btn' + (fav ? ' active' : '') + '" id="fav-toggle-btn" data-fav-id="' + escapeHtml(mod.id) +
+      '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + escapeHtml(favLabel) + '">' +
+      '<span class="fav-icon">♥</span> <span class="fav-toggle-label">' + escapeHtml(favLabel) + '</span></button>' +
+      '<button type="button" class="btn btn-ghost" id="share-btn" data-share-id="' + escapeHtml(mod.id) + '">' + t('share-button') + '</button>' +
+      '<a class="btn btn-ghost" id="mod-tuto-btn" href="/tuto.html?mod=' + encodeURIComponent(mod.id) + '">' + t('mod-tuto-button') + '</a>' +
       '</div>' +
+      '<div id="mod-similar-section" class="mod-similar-section"></div>' +
       '<div id="mod-reviews-section" class="mod-reviews-section"></div>';
 
+    renderSimilarMods(mod);
     renderReviewsSection(mod.id);
   }
 
@@ -724,7 +1083,7 @@
 
   function navigateHome() {
     if (modIdFromPath()) {
-      try { history.pushState({}, '', '/'); } catch (e) { /* ignore */ }
+      try { history.pushState({}, '', '/' + lastListQuery); } catch (e) { /* ignore */ }
       route();
     } else if ((window.location.hash || '') !== '#/') {
       window.location.hash = '#/';
@@ -794,6 +1153,9 @@
     document.title = t('page-title');
     var homeDescMeta = document.getElementById('page-description');
     if (homeDescMeta) homeDescMeta.content = t('page-description');
+    applyListParams(window.location.search);
+    renderList(searchInput.value);
+    syncListUrl();
     window.scrollTo(0, 0);
   }
 
@@ -2034,11 +2396,41 @@
   // ========== ÉVÉNEMENTS ==========
 
   modsListEl.addEventListener('click', function (e) {
+    var favBtn = e.target.closest('.fav-btn');
+    if (favBtn) { e.stopPropagation(); toggleFavorite(favBtn.getAttribute('data-fav-id')); return; }
+
+    var authorBtn = e.target.closest('.author-link');
+    if (authorBtn) { e.stopPropagation(); setAuthorFilter(authorBtn.getAttribute('data-author')); return; }
+
+    var tagBtn = e.target.closest('.tag-chip');
+    if (tagBtn) { e.stopPropagation(); setTagFilter(tagBtn.getAttribute('data-tag')); return; }
+
     var card = e.target.closest('.mod-card');
     if (!card) return;
     var id = card.getAttribute('data-id');
     if (id) navigateToMod(id);
   });
+
+  modsListEl.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var card = e.target.closest('.mod-card');
+    if (!card || e.target !== card) return;
+    e.preventDefault();
+    var id = card.getAttribute('data-id');
+    if (id) navigateToMod(id);
+  });
+
+  if (activeFiltersEl) {
+    activeFiltersEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-remove-filter]');
+      if (!btn) return;
+      var which = btn.getAttribute('data-remove-filter');
+      if (which === 'tag') currentTag = '';
+      if (which === 'author') currentAuthor = '';
+      renderList(searchInput.value);
+      syncListUrl();
+    });
+  }
 
   backBtn.addEventListener('click', function () {
     navigateHome();
@@ -2074,6 +2466,9 @@
     var fileName = downloadBtn.getAttribute('data-file');
     if (!fileName) return;
 
+    // Mémorise que ce mod a déjà été téléchargé sur cet appareil.
+    markDownloaded(downloadBtn.getAttribute('data-mod-id') || currentModId());
+
     // Envoyer un événement à GoatCounter
     if (typeof goatcounter !== 'undefined') {
       goatcounter.count({
@@ -2090,12 +2485,194 @@
     }, 200);
   });
 
+  // ========== FAVORIS, PARTAGE, GALERIE (PAGE DÉTAIL) ==========
+
+  var shareOverlay = document.getElementById('share-overlay');
+  var galleryOverlay = document.getElementById('gallery-overlay');
+
+  function modShareUrl(id) {
+    return window.location.origin + '/mod/' + encodeURIComponent(id);
+  }
+
+  function renderQrCode(text) {
+    var canvas = document.getElementById('share-qr');
+    var fallback = document.getElementById('share-qr-fallback');
+    if (!canvas) return;
+    var ctx = canvas.getContext ? canvas.getContext('2d') : null;
+    if (!ctx || typeof window.qrcode !== 'function') {
+      canvas.hidden = true;
+      if (fallback) { fallback.hidden = false; fallback.textContent = t('share-qr-unavailable'); }
+      return;
+    }
+    var qr;
+    try {
+      qr = window.qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+    } catch (e) {
+      canvas.hidden = true;
+      if (fallback) { fallback.hidden = false; fallback.textContent = t('share-qr-unavailable'); }
+      return;
+    }
+    canvas.hidden = false;
+    if (fallback) fallback.hidden = true;
+    var count = qr.getModuleCount();
+    var quiet = 2;
+    var cell = Math.max(1, Math.floor(canvas.width / (count + quiet * 2)));
+    var offset = Math.floor((canvas.width - cell * count) / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000000';
+    for (var r = 0; r < count; r++) {
+      for (var c = 0; c < count; c++) {
+        if (qr.isDark(r, c)) ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+      }
+    }
+  }
+
+  function openShareModal(id) {
+    var mod = findMod(id);
+    if (!mod || !shareOverlay) return;
+    var url = modShareUrl(id);
+    var title = document.getElementById('share-title');
+    var modName = document.getElementById('share-mod-name');
+    if (title) title.textContent = t('share-title');
+    if (modName) modName.textContent = mod.name;
+    var input = document.getElementById('share-link-input');
+    if (input) input.value = url;
+    var copyBtn = document.getElementById('share-copy-btn');
+    if (copyBtn) copyBtn.textContent = t('share-copy');
+    var qrCanvas = document.getElementById('share-qr');
+    if (qrCanvas) qrCanvas.setAttribute('aria-label', t('share-qr-label'));
+    renderQrCode(url);
+    var nativeBtn = document.getElementById('share-native-btn');
+    if (nativeBtn) {
+      if (navigator.share) {
+        nativeBtn.hidden = false;
+        nativeBtn.textContent = t('share-native');
+        nativeBtn.onclick = function () {
+          navigator.share({ title: mod.name + ' — MultiDB', text: mod.name + ' — MultiDB', url: url }).catch(function () { /* annulé */ });
+        };
+      } else {
+        nativeBtn.hidden = true;
+      }
+    }
+    shareOverlay.classList.add('active');
+  }
+
+  function closeShareModal() {
+    if (shareOverlay) shareOverlay.classList.remove('active');
+  }
+
+  if (shareOverlay) {
+    shareOverlay.addEventListener('click', function (e) {
+      if (e.target === shareOverlay) closeShareModal();
+    });
+  }
+  var shareCloseBtn = document.getElementById('share-close');
+  if (shareCloseBtn) shareCloseBtn.addEventListener('click', closeShareModal);
+  var shareCopyBtn = document.getElementById('share-copy-btn');
+  if (shareCopyBtn) {
+    shareCopyBtn.addEventListener('click', function () {
+      var input = document.getElementById('share-link-input');
+      var url = input ? input.value : '';
+      if (!url) return;
+      copyToClipboard(url).then(function () {
+        shareCopyBtn.textContent = t('share-copied');
+        setTimeout(function () { shareCopyBtn.textContent = t('share-copy'); }, 1800);
+      }).catch(function () {
+        if (input) { input.focus(); input.select(); }
+      });
+    });
+  }
+
+  // ── Galerie d'images (affichée seulement si le mod a plusieurs images) ──
+
+  function updateGalleryLightbox() {
+    var img = document.getElementById('gallery-lightbox-img');
+    var counter = document.getElementById('gallery-counter');
+    if (!galleryImages.length) return;
+    galleryIndex = (galleryIndex + galleryImages.length) % galleryImages.length;
+    if (img) { img.src = galleryImages[galleryIndex]; img.alt = t('gallery-image-alt'); }
+    if (counter) counter.textContent = (galleryIndex + 1) + ' / ' + galleryImages.length;
+  }
+
+  function openGallery(index) {
+    if (!galleryOverlay || galleryImages.length < 2) return;
+    galleryIndex = index || 0;
+    updateGalleryLightbox();
+    galleryOverlay.classList.add('active');
+    var prev = document.getElementById('gallery-prev');
+    var next = document.getElementById('gallery-next');
+    if (prev) prev.setAttribute('aria-label', t('gallery-prev'));
+    if (next) next.setAttribute('aria-label', t('gallery-next'));
+  }
+
+  function closeGallery() {
+    if (galleryOverlay) galleryOverlay.classList.remove('active');
+  }
+
+  if (galleryOverlay) {
+    galleryOverlay.addEventListener('click', function (e) {
+      if (e.target === galleryOverlay) closeGallery();
+    });
+  }
+  var galleryCloseBtn = document.getElementById('gallery-close');
+  if (galleryCloseBtn) galleryCloseBtn.addEventListener('click', closeGallery);
+  var galleryPrevBtn = document.getElementById('gallery-prev');
+  if (galleryPrevBtn) galleryPrevBtn.addEventListener('click', function () { galleryIndex -= 1; updateGalleryLightbox(); });
+  var galleryNextBtn = document.getElementById('gallery-next');
+  if (galleryNextBtn) galleryNextBtn.addEventListener('click', function () { galleryIndex += 1; updateGalleryLightbox(); });
+
+  function setGalleryImage(index) {
+    var main = document.getElementById('mod-gallery-main');
+    if (!main || !galleryImages.length) return;
+    galleryIndex = (index + galleryImages.length) % galleryImages.length;
+    main.src = galleryImages[galleryIndex];
+    detailContent.querySelectorAll('.mod-gallery-thumb').forEach(function (thumb) {
+      thumb.classList.toggle('active', parseInt(thumb.getAttribute('data-gallery-thumb'), 10) === galleryIndex);
+    });
+  }
+
+  detailContent.addEventListener('click', function (e) {
+    var favBtn = e.target.closest('.fav-toggle-btn');
+    if (favBtn) { toggleFavorite(favBtn.getAttribute('data-fav-id')); return; }
+
+    var shareBtn = e.target.closest('#share-btn');
+    if (shareBtn) { openShareModal(shareBtn.getAttribute('data-share-id')); return; }
+
+    var authorBtn = e.target.closest('.author-link');
+    if (authorBtn) { setAuthorFilter(authorBtn.getAttribute('data-author')); return; }
+
+    var tagBtn = e.target.closest('.tag-chip');
+    if (tagBtn) { setTagFilter(tagBtn.getAttribute('data-tag')); return; }
+
+    var thumb = e.target.closest('.mod-gallery-thumb');
+    if (thumb) { setGalleryImage(parseInt(thumb.getAttribute('data-gallery-thumb'), 10) || 0); return; }
+
+    var mainImg = e.target.closest('#mod-gallery-main');
+    if (mainImg && galleryImages.length > 1) { openGallery(galleryIndex); return; }
+
+    var similar = e.target.closest('.mod-similar-card');
+    if (similar) {
+      var similarId = similar.getAttribute('data-similar-id');
+      if (similarId) navigateToMod(similarId);
+    }
+  });
+
+  detailContent.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var mainImg = e.target.closest ? e.target.closest('#mod-gallery-main') : null;
+    if (mainImg && galleryImages.length > 1) { e.preventDefault(); openGallery(galleryIndex); }
+  });
+
   var searchTimer = null;
   searchInput.addEventListener('input', function () {
     clearTimeout(searchTimer);
     var value = searchInput.value;
     searchTimer = setTimeout(function () {
       renderList(value);
+      syncListUrl();
     }, 80);
   });
 
@@ -2103,11 +2680,9 @@
     btn.addEventListener('click', function () {
       var category = btn.getAttribute('data-category');
       currentFilter = category;
-      filterButtons.forEach(function (b) {
-        b.classList.remove('active');
-      });
-      btn.classList.add('active');
+      setFilterButtonsActive();
       renderList(searchInput.value);
+      syncListUrl();
     });
   });
 
@@ -2116,6 +2691,7 @@
     sortSelectEl.addEventListener('change', function () {
       currentSort = sortSelectEl.value;
       renderList(searchInput.value);
+      syncListUrl();
     });
   }
 
@@ -2139,7 +2715,14 @@
     if (e.target === postModOverlay) closePostModModal();
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closePostModModal();
+    if (e.key === 'Escape') {
+      closePostModModal();
+      closeShareModal();
+      closeGallery();
+    } else if (galleryOverlay && galleryOverlay.classList.contains('active')) {
+      if (e.key === 'ArrowLeft') { galleryIndex -= 1; updateGalleryLightbox(); }
+      else if (e.key === 'ArrowRight') { galleryIndex += 1; updateGalleryLightbox(); }
+    }
   });
 
   // ========== CHARGEMENT DES DONNÉES ==========

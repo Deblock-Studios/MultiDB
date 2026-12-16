@@ -2,6 +2,7 @@
   {
     "id": "revamped",
     "category": "texture",
+    "tags": ["glass", "blocks", "textures"],
     "name": "Arbi-Glass Revamped",
     "author": "Rangee",
     "discord": "rangee.alt",
@@ -15,6 +16,7 @@
   {
     "id": "clear_vision",
     "category": "texture",
+    "tags": ["visibility", "particles", "textures"],
     "name": "Clear Vision",
     "author": "Rangee",
     "discord": "rangee.alt",
@@ -28,6 +30,7 @@
   {
     "id": "checkered_titles",
     "category": "texture",
+    "tags": ["bricks", "blocks", "textures"],
     "name": "Checkered Titles",
     "author": "Dulen",
     "discord": "dulen1",
@@ -41,6 +44,7 @@
   {
     "id": "minecraft",
     "category": "texture",
+    "tags": ["blocks", "textures"],
     "name": "Minecraft",
     "author": "Aurelmattnath",
     "discord": "thefiremulti",
@@ -54,6 +58,7 @@
   {
     "id": "sapphire",
     "category": "mod",
+    "tags": ["ores", "tools", "blocks"],
     "name": "Sapphire",
     "author": "Raphaventure",
     "discord": "raphaventure",
@@ -67,6 +72,7 @@
   {
     "id": "ruby_mods",
     "category": "mod",
+    "tags": ["ores", "blocks"],
     "name": "Ruby Mods",
     "author": "aurelmattnath",
     "discord": "thefiremulti",
@@ -80,6 +86,7 @@
   {
     "id": "quartz_age",
     "category": "mod",
+    "tags": ["ores", "tools", "armor"],
     "name": "Quartz Age",
     "author": "Raphaventure",
     "discord": "raphaventure",
@@ -93,6 +100,7 @@
   {
     "id": "bonusbox",
     "category": "mod",
+    "tags": ["chest", "world", "items"],
     "name": "Bonusbox",
     "author": "Raphaventure",
     "discord": "raphaventure",
@@ -106,6 +114,7 @@
   {
     "id": "multicraft_legacy",
     "category": "game",
+    "tags": ["game"],
     "name": "MultiCraft Game Legacy",
     "author": "Catman2608 (GitHub)",
     "image": "https://github.com/Catman2608/Multicraft_game_legacy/blob/master/screenshot.png?raw=true",
@@ -118,6 +127,7 @@
   {
     "id": "lapis",
     "category": "mod",
+    "tags": ["ores", "blocks"],
     "name": "Lapis",
     "author": "Pro13",
     "discord": "pro13.yt",
@@ -131,6 +141,7 @@
   {
     "id": "revamped_draconis",
     "category": "texture",
+    "tags": ["items", "textures"],
     "name": "Revamped Draconis",
     "author": "Pro13",
     "discord": "pro13.yt",
@@ -144,6 +155,7 @@
   {
     "id": "old_armor",
     "category": "texture",
+    "tags": ["armor", "items", "textures"],
     "name": "Old Armor",
     "author": "Aurelmattnath",
     "discord": "thefiremulti",
@@ -157,6 +169,7 @@
     {
     "id": "mace",
     "category": "mod",
+    "tags": ["weapons", "items"],
     "name": "Mace",
     "author": "Pro13",
     "discord": "pro13.yt",
@@ -171,6 +184,7 @@
     "id": "screens",
     "new": true,
     "category": "mod",
+    "tags": ["animations", "code"],
     "name": "Screens",
     "author": "Khoryk",
     "discord": "player_665",
@@ -185,6 +199,7 @@
     "id": "shorterknifes",
     "new": true,
     "category": "texture",
+    "tags": ["weapons", "items", "textures"],
     "name": "ShorterKnifes",
     "author": "byerknuta",
     "image": "https://multidb.vercel.app/images/shorterknifes.jpg",
@@ -198,6 +213,7 @@
     "id": "clearglass",
     "new": true,
     "category": "texture",
+    "tags": ["glass", "blocks", "textures"],
     "name": "Clear Glass",
     "author": "byerknuta",
     "image": "https://multidb.vercel.app/images/clearglass.jpg",

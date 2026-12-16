@@ -19,6 +19,21 @@
   color: var(--text-muted);
   font-size: 1.05rem;
 }
+.tuto-mod-target {
+  text-align: center;
+  margin: -0.5rem auto 1.25rem;
+  padding: 0.5rem 1rem;
+  max-width: 560px;
+  border: 1px solid rgba(34, 197, 94, 0.25);
+  background: rgba(34, 197, 94, 0.08);
+  border-radius: var(--radius-sm);
+  color: var(--green-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.tuto-mod-target[hidden] {
+  display: none;
+}
 
 /* Steps container */
 .tuto-step {
@@ -280,6 +295,9 @@
       <p id="tuto-subtitle">Installe facilement des mods, des packs de textures et des jeux sur MultiCraft.</p>
     </div>
 
+    <!-- Mod ciblé (tuto.html?mod=<id>) -->
+    <p class="tuto-mod-target" id="tuto-mod-target" hidden></p>
+
     <!-- Breadcrumb -->
     <div class="tuto-breadcrumb" id="tuto-breadcrumb">
       <span class="active-step" data-step="1" id="bc-type">Type</span>
@@ -376,6 +394,8 @@
       'os-help': 'iPhone/iPad/Mac = iOS/macOS · Samsung/Xiaomi/Oppo etc. = Android',
       'os-ios-label': 'iOS / macOS',
       'os-win-label': 'Windows',
+      'tuto-for': 'Tutoriel pour',
+      'tuto-folder-label': 'dossier',
       'restart-label': 'Recommencer',
       'back-label': 'Accueil',
       'footer-text': 'MultiDB — Store communautaire de mods et textures pour MultiCraft. Non affilié à l\'éditeur du jeu.',
@@ -391,7 +411,7 @@
       'mod-android-step2': "Ouvre MT Manager. Sur la partie gauche de l'application, ouvre le dossier Downloads et cherche le dossier du mod.",
       'mod-android-step3': "Sur la partie droite de l'application, ouvre le dossier Android, puis data, puis com.multicraft.game, puis files, puis mods.",
       'mod-android-step4': "Sur la partie gauche de l'application, reste appuyé sur le dossier du mod et clique sur « move -> ».",
-      'mod-android-step5': "Va dans le dossier du monde dans lequel tu veux installer le mod (dossier worlds), ouvre le fichier world.mt et ajoute la ligne « load_mod_<nom du dossier du mod> = mods/<nom du dossier du mod> ». Tu peux ensuite jouer avec le mod !",
+      'mod-android-step5': "Va dans le dossier du monde dans lequel tu veux installer le mod (dossier worlds), ouvre le fichier world.mt et ajoute la ligne « load_mod_&lt;nom du dossier du mod&gt; = mods/&lt;nom du dossier du mod&gt; ». Tu peux ensuite jouer avec le mod !",
 
       // Mod - iOS/iPadOS (merci à byerknuta)
       'mod-ios-title': '🧩 Installer un mod sur iOS / iPadOS',
@@ -501,6 +521,8 @@
       'os-help': 'iPhone/iPad/Mac = iOS/macOS · Samsung/Xiaomi/Oppo etc. = Android',
       'os-ios-label': 'iOS / macOS',
       'os-win-label': 'Windows',
+      'tuto-for': 'Tutorial for',
+      'tuto-folder-label': 'folder',
       'restart-label': 'Restart',
       'back-label': 'Home',
       'footer-text': 'MultiDB — Community store of mods and textures for MultiCraft. Not affiliated with MultiCraft.',
@@ -516,7 +538,7 @@
       'mod-android-step2': 'Open MT Manager. On the left side, open the Downloads folder and find the mod folder.',
       'mod-android-step3': 'On the right side, open Android > data > com.multicraft.game > files > mods.',
       'mod-android-step4': 'On the left side, long-press the mod folder and tap "move ->".',
-      'mod-android-step5': 'Go to the folder of the world where you want to install the mod (the worlds folder), open the world.mt file and add the line "load_mod_<mod folder name> = mods/<mod folder name>". You can now play with the mod!',
+      'mod-android-step5': 'Go to the folder of the world where you want to install the mod (the worlds folder), open the world.mt file and add the line "load_mod_&lt;mod folder name&gt; = mods/&lt;mod folder name&gt;". You can now play with the mod!',
 
       // Mod - iOS/iPadOS (thanks to byerknuta)
       'mod-ios-title': '🧩 Install a mod on iOS / iPadOS',
@@ -609,6 +631,7 @@
   var currentLang = 'fr';
   var currentType = null;
   var currentOs = null;
+  var targetMod = null;
 
   // ========== DOM REFS ==========
   var langBtns = document.querySelectorAll('.lang-btn');
@@ -667,10 +690,37 @@
     var surveyCloseEl = document.getElementById('survey-close');
     if (surveyCloseEl) surveyCloseEl.setAttribute('aria-label', currentLang === 'fr' ? 'Fermer' : 'Close');
 
+    updateTargetBanner();
+
     // Re-render result if we're on step 3
     if (steps[3].classList.contains('active') && currentType && currentOs) {
       renderResult();
     }
+  }
+
+  // Tutoriel personnalisé : affiche le mod et son dossier quand tuto.html?mod=<id>.
+  function updateTargetBanner() {
+    var el = document.getElementById('tuto-mod-target');
+    if (!el) return;
+    if (!targetMod || currentType !== 'mod') {
+      el.hidden = true;
+      el.textContent = '';
+      return;
+    }
+    el.hidden = false;
+    el.textContent = t('tuto-for') + ' « ' + targetMod.name + ' » (' + t('tuto-folder-label') + ' : ' + targetMod.folder + ')';
+  }
+
+  // Remplace le nom du dossier du mod dans les étapes (world.mt, etc.).
+  function applyModFolder(text) {
+    if (!targetMod || !targetMod.folder) return text;
+    var folder = String(targetMod.folder)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(text)
+      .split('<nom du dossier du mod>').join(folder)
+      .split('&lt;nom du dossier du mod&gt;').join(folder)
+      .split('<mod folder name>').join(folder)
+      .split('&lt;mod folder name&gt;').join(folder);
   }
 
   function setLanguage(lang) {
@@ -716,7 +766,7 @@
           + '<p><strong>' + t('mod-android-req-title') + '</strong></p>'
           + '<ul><li>' + t('mod-android-req-1') + '</li><li>' + t('mod-android-req-2') + '</li></ul>'
           + '<span class="note">' + t('mod-android-note') + '</span>'
-          + '<ol style="margin-top:1rem;padding-left:1.2rem;"><li>' + t('mod-android-step1') + '</li><li>' + t('mod-android-step2') + '</li><li>' + t('mod-android-step3') + '</li><li>' + t('mod-android-step4') + '</li><li>' + t('mod-android-step5') + '</li></ol>'
+          + '<ol style="margin-top:1rem;padding-left:1.2rem;"><li>' + t('mod-android-step1') + '</li><li>' + t('mod-android-step2') + '</li><li>' + t('mod-android-step3') + '</li><li>' + t('mod-android-step4') + '</li><li>' + applyModFolder(t('mod-android-step5')) + '</li></ol>'
           + '</div>';
       } else if (os === 'ios') {
         html = '<div class="tuto-result"><h3>' + t('mod-ios-title') + '</h3>'
@@ -783,6 +833,7 @@
   document.querySelectorAll('.tuto-choice-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       currentType = btn.getAttribute('data-type');
+      updateTargetBanner();
       goToStep(2);
     });
   });
@@ -800,6 +851,7 @@
   document.getElementById('tuto-restart-btn').addEventListener('click', function () {
     currentType = null;
     currentOs = null;
+    updateTargetBanner();
     goToStep(1);
   });
 
@@ -815,6 +867,33 @@
   currentLang = savedLang || detectLanguage();
   setLanguage(currentLang);
   goToStep(1);
+
+  // Tutoriel personnalisé : tuto.html?mod=<id> (bouton « Comment l'installer »).
+  function loadTargetMod() {
+    var params;
+    try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+    var modId = params.get('mod');
+    if (!modId) return;
+    fetch('mods.json')
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (list) {
+        if (!Array.isArray(list)) return;
+        var found = null;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] && list[i].id === modId) { found = list[i]; break; }
+        }
+        if (!found) return;
+        targetMod = { id: found.id, name: found.name || found.id, folder: found.folder || found.id };
+        currentType = 'mod';
+        updateTargetBanner();
+        goToStep(2);
+      })
+      .catch(function () { /* tutoriel générique */ });
+  }
+  loadTargetMod();
 
   // ========== CURSOR HALO ==========
   var halo = document.getElementById('cursor-halo');
