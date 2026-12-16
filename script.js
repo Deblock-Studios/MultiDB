@@ -621,6 +621,9 @@
     }
 
     var desc = getLocalizedText(mod.description);
+    document.title = mod.name + ' — MultiDB';
+    var descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) descMeta.content = desc ? excerpt(desc, 160) : mod.name;
     var author = escapeHtml(mod.author);
     var name = escapeHtml(mod.name);
     var dlCount = getDownloadCount(mod);
@@ -690,15 +693,71 @@
     if (target) target.classList.add('active');
   }
 
-  function route() {
-    var hash = window.location.hash || '#/';
-    var modMatch = hash.match(/^#\/mod\/(.+)$/);
+  // Lien de mod lisible par les réseaux sociaux : /mod/<id>
+  function modIdFromPath() {
+    var match = window.location.pathname.match(/^\/mod\/([^/]+)\/?$/);
+    if (!match) return null;
+    try { return decodeURIComponent(match[1]); } catch (e) { return match[1]; }
+  }
 
-    if (modMatch) {
-      showPage('detail');
-      renderDetail(decodeURIComponent(modMatch[1]));
-      window.scrollTo(0, 0);
+  function currentModId() {
+    var pathId = modIdFromPath();
+    if (pathId) return pathId;
+    var hash = window.location.hash || '';
+    var match = hash.match(/^#\/mod\/(.+)$/);
+    return match ? decodeURIComponent(match[1]) : null;
+  }
+
+  function renderModRoute(id) {
+    showPage('detail');
+    renderDetail(id);
+    window.scrollTo(0, 0);
+  }
+
+  function navigateToMod(id) {
+    var url = '/mod/' + encodeURIComponent(id);
+    if (window.location.pathname + window.location.hash !== url) {
+      try { history.pushState({}, '', url); } catch (e) { /* ignore */ }
+    }
+    renderModRoute(id);
+  }
+
+  function navigateHome() {
+    if (modIdFromPath()) {
+      try { history.pushState({}, '', '/'); } catch (e) { /* ignore */ }
+      route();
+    } else if ((window.location.hash || '') !== '#/') {
+      window.location.hash = '#/';
+    } else {
+      route();
+    }
+  }
+
+  function route() {
+    var hash = window.location.hash || '';
+    var pathId = modIdFromPath();
+
+    // Page mod : /mod/<id>
+    if (pathId && (!hash || hash === '#/')) {
+      if (hash === '#/') {
+        try { history.replaceState({}, '', '/'); } catch (e) { /* ignore */ }
+      }
+      renderModRoute(pathId);
       return;
+    }
+
+    // Ancien lien #/mod/<id> : réécrit en /mod/<id> pour être partageable.
+    var modMatch = hash.match(/^#\/mod\/(.+)$/);
+    if (modMatch) {
+      var legacyId = decodeURIComponent(modMatch[1]);
+      try { history.replaceState({}, '', '/mod/' + encodeURIComponent(legacyId)); } catch (e) { /* ignore */ }
+      renderModRoute(legacyId);
+      return;
+    }
+
+    // On quitte une page mod : retire /mod/<id> de l'URL.
+    if (pathId) {
+      try { history.replaceState({}, '', '/' + hash); } catch (e) { /* ignore */ }
     }
 
     if (hash === '#/compte') {
@@ -733,10 +792,13 @@
 
     showPage('home');
     document.title = t('page-title');
+    var homeDescMeta = document.getElementById('page-description');
+    if (homeDescMeta) homeDescMeta.content = t('page-description');
     window.scrollTo(0, 0);
   }
 
   window.addEventListener('hashchange', route);
+  window.addEventListener('popstate', route);
 
   // ========== COMPTE DEBLOCK (SUPABASE AUTH) ==========
 
@@ -929,8 +991,8 @@
 
     // Rafraîchit le formulaire d'avis / la page profil selon la route courante.
     var hash = window.location.hash || '';
-    var modMatch = hash.match(/^#\/mod\/(.+)$/);
-    if (modMatch) renderReviewsSection(decodeURIComponent(modMatch[1]));
+    var routeModId = currentModId();
+    if (routeModId) renderReviewsSection(routeModId);
     if (hash === '#/profil') {
       if (user) refreshProfileData();
       else window.location.hash = '#/compte';
@@ -1186,9 +1248,8 @@
     if (typeof Deblock.onMfaStateChanged === 'function') {
       Deblock.onMfaStateChanged(function () {
         // Réaffiche les avis (formulaire ou invite) selon le nouvel état.
-        var h = window.location.hash || '';
-        var mm = h.match(/^#\/mod\/(.+)$/);
-        if (mm) renderReviewsSection(decodeURIComponent(mm[1]));
+        var routeModId = currentModId();
+        if (routeModId) renderReviewsSection(routeModId);
       });
     }
 
@@ -1976,11 +2037,11 @@
     var card = e.target.closest('.mod-card');
     if (!card) return;
     var id = card.getAttribute('data-id');
-    window.location.hash = '#/mod/' + encodeURIComponent(id);
+    if (id) navigateToMod(id);
   });
 
   backBtn.addEventListener('click', function () {
-    window.location.hash = '#/';
+    navigateHome();
   });
 
   detailContent.addEventListener('click', function (e) {
@@ -2105,11 +2166,8 @@
   function refreshCounters() {
     if (mods.length === 0) return;
     renderList(searchInput.value);
-    var hash = window.location.hash || '';
-    if (hash.indexOf('#/mod/') === 0) {
-      var match = hash.match(/^#\/mod\/(.+)$/);
-      if (match) renderDetail(decodeURIComponent(match[1]));
-    }
+    var routeModId = currentModId();
+    if (routeModId) renderDetail(routeModId);
   }
 
   function loadDownloadCounts() {
@@ -2158,9 +2216,8 @@
     updateUILanguage();
     if (mods.length > 0) {
       renderList(searchInput.value);
-      var hash = window.location.hash || '';
-      var match = hash.match(/^#\/mod\/(.+)$/);
-      if (match) renderDetail(decodeURIComponent(match[1]));
+      var routeModId = currentModId();
+      if (routeModId) renderDetail(routeModId);
     }
   }
 

@@ -393,12 +393,17 @@
       'mod-android-step4': "Sur la partie gauche de l'application, reste appuyé sur le dossier du mod et clique sur « move -> ».",
       'mod-android-step5': "Va dans le dossier du monde dans lequel tu veux installer le mod (dossier worlds), ouvre le fichier world.mt et ajoute la ligne « load_mod_<nom du dossier du mod> = mods/<nom du dossier du mod> ». Tu peux ensuite jouer avec le mod !",
 
-      // Mod - iOS/macOS
-      'mod-ios-title': '🧩 Installer un mod sur iOS / macOS',
-      'mod-ios-disclaimer': "Aucun membre de notre équipe n'est sur iOS / macOS donc nous ne savons pas si ce tutoriel est précis. Désolés :(",
-      'mod-ios-step1': "Télécharge le mod de ton choix et extrais le zip. Ensuite copie le dossier.",
-      'mod-ios-step2': 'Dans « Mon iPhone » ou « Mon iPad », trouve le dossier MultiCraft. Ouvre-le et ouvre le dossier mods. Ensuite colle le dossier du mod.',
-      'mod-ios-step3': "Va dans le dossier du monde dans lequel tu veux installer le mod (dossier worlds), ouvre le fichier world.mt et ajoute la ligne « load_mod_<nom du dossier du mod> = mods/<nom du dossier du mod> ». Tu peux ensuite jouer avec le mod !",
+      // Mod - iOS/iPadOS (merci à byerknuta)
+      'mod-ios-title': '🧩 Installer un mod sur iOS / iPadOS',
+      'mod-ios-req-title': 'Tu auras besoin :',
+      'mod-ios-req-1': "De l'application Acode",
+      'mod-ios-step1': "Ouvre le gestionnaire de fichiers standard et décompresse l'archive.",
+      'mod-ios-step2': 'Copie le dossier du mod dans : Mon iPhone > multicraft > mods',
+      'mod-ios-step3': "Récupère le fichier world.mt et copie-le dans l'application Acode.",
+      'mod-ios-step4': 'Ouvre Acode et ouvre le gestionnaire de fichiers.',
+      'mod-ios-step5': 'Sélectionne le fichier world.mt et ouvre-le.',
+      'mod-ios-step6': 'Ajoute à la fin : load_mod_modname = mods/modname',
+      'mod-ios-credit': 'Merci à byerknuta pour ce tutoriel !',
 
       // Mod - Windows/Linux
       'mod-windows-title': '🧩 Installer un mod sur Windows',
@@ -513,12 +518,17 @@
       'mod-android-step4': 'On the left side, long-press the mod folder and tap "move ->".',
       'mod-android-step5': 'Go to the folder of the world where you want to install the mod (the worlds folder), open the world.mt file and add the line "load_mod_<mod folder name> = mods/<mod folder name>". You can now play with the mod!',
 
-      // Mod - iOS/macOS
-      'mod-ios-title': '🧩 Install a mod on iOS / macOS',
-      'mod-ios-disclaimer': 'No one on our team uses iOS or macOS, so we are not sure if this tutorial is accurate. Sorry :(',
-      'mod-ios-step1': 'Download the mod of your choice and extract the zip. Then copy the folder.',
-      'mod-ios-step2': 'In "On My iPhone" or "On My iPad", locate the MultiCraft folder. Open it, then open the mods folder. Paste the mod folder.',
-      'mod-ios-step3': 'Go to the folder of the world where you want to install the mod (the worlds folder), open the world.mt file and add the line "load_mod_<mod folder name> = mods/<mod folder name>". You can now play with the mod!',
+      // Mod - iOS/iPadOS (thanks to byerknuta)
+      'mod-ios-title': '🧩 Install a mod on iOS / iPadOS',
+      'mod-ios-req-title': 'You will need:',
+      'mod-ios-req-1': 'The Acode app',
+      'mod-ios-step1': 'Open the standard file manager and unzip the archive.',
+      'mod-ios-step2': 'Copy the mod folder to: On My iPhone > multicraft > mods',
+      'mod-ios-step3': 'Grab the world.mt file and copy it to the Acode app.',
+      'mod-ios-step4': 'Open Acode and open the file manager.',
+      'mod-ios-step5': 'Select the world.mt file and open it.',
+      'mod-ios-step6': 'Add this at the end: load_mod_modname = mods/modname',
+      'mod-ios-credit': 'Thanks to byerknuta for this tutorial!',
 
       // Mod - Windows/Linux
       'mod-windows-title': '🧩 Install a mod on Windows',
@@ -710,8 +720,10 @@
           + '</div>';
       } else if (os === 'ios') {
         html = '<div class="tuto-result"><h3>' + t('mod-ios-title') + '</h3>'
-          + '<span class="warning">' + t('mod-ios-disclaimer') + '</span>'
-          + '<ol style="margin-top:1rem;padding-left:1.2rem;"><li>' + t('mod-ios-step1') + '</li><li>' + t('mod-ios-step2') + '</li><li>' + t('mod-ios-step3') + '</li></ol>'
+          + '<p><strong>' + t('mod-ios-req-title') + '</strong></p>'
+          + '<ul><li>' + t('mod-ios-req-1') + '</li></ul>'
+          + '<ol style="margin-top:1rem;padding-left:1.2rem;"><li>' + t('mod-ios-step1') + '</li><li>' + t('mod-ios-step2') + '</li><li>' + t('mod-ios-step3') + '</li><li>' + t('mod-ios-step4') + '</li><li>' + t('mod-ios-step5') + '</li><li>' + t('mod-ios-step6') + '</li></ol>'
+          + '<span class="note">' + t('mod-ios-credit') + '</span>'
           + '</div>';
       }
     } else if (type === 'texture') {
