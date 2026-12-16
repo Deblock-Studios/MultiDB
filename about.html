@@ -11,8 +11,8 @@
     } catch (e) {}
   })();
 </script>
-<title>À propos — MultiDB</title>
-<meta name="description" content="En savoir plus sur MultiDB, la plateforme communautaire de mods et textures pour MultiCraft.">
+<title data-i18n="about-page-title">À propos — MultiDB</title>
+<meta name="description" data-i18n-content="about-page-desc" content="En savoir plus sur MultiDB, la plateforme communautaire de mods et textures pour MultiCraft.">
 <link rel="stylesheet" href="style.css">
 <style>
   .about-section {
@@ -175,8 +175,9 @@
       <img src="icon.png" alt="Logo" style="width: 2em; height: 2em; vertical-align: middle;" />
       <span class="logo-text">Multi<em>DB</em></span>
     </a>
-    <nav style="display:flex; gap: 0.75rem; flex-shrink: 0;">
-      <a href="index.html" class="btn btn-ghost" style="padding: 0.55rem 1.1rem; font-size: 0.88rem;">← Accueil</a>
+    <nav style="display:flex; gap: 0.75rem; flex-shrink: 0; align-items:center;">
+      <a href="index.html" class="btn btn-ghost" style="padding: 0.55rem 1.1rem; font-size: 0.88rem;" data-i18n="annex-back">← Accueil</a>
+      <div class="lang-switcher" id="lang-switcher" aria-label="Language / Langue"></div>
     </nav>
   </div>
 </header>
@@ -186,18 +187,18 @@
 
     <!-- Hero -->
     <div class="page-header" style="margin-bottom: 2.5rem;">
-      <h1>À <span class="gradient-text">propos</span></h1>
-      <p style="color: var(--text-muted);">Qui sommes-nous et pourquoi MultiDB existe.</p>
+      <h1 data-i18n-html="about-heading">À <span class="gradient-text">propos</span></h1>
+      <p style="color: var(--text-muted);" data-i18n="about-subtitle">Qui sommes-nous et pourquoi MultiDB existe.</p>
     </div>
 
     <!-- Section : À propos du projet -->
     <section class="about-section">
-      <h2>Le projet</h2>
+      <h2 data-i18n="about-project-title">Le projet</h2>
       <div class="about-card">
-        <p>
+        <p data-i18n-html="about-project-p1">
           Nous avons créé ce projet afin d'offrir un site centralisé sur lequel vous pouvez trouver ce que vous voulez pour <strong style="color: var(--text);">MultiCraft</strong>.
         </p>
-        <p>
+        <p data-i18n-html="about-project-p2">
           Cette plateforme propose le travail de différentes personnes de manière <strong style="color: var(--green);">gratuite</strong> et <strong style="color: var(--green);">sans publicité</strong>.
         </p>
       </div>
@@ -205,9 +206,9 @@
 
     <!-- Section : L'équipe -->
     <section class="about-section">
-      <h2>L'équipe</h2>
+      <h2 data-i18n="about-team-title">L'équipe</h2>
       <div class="about-card">
-        <p>
+        <p data-i18n-html="about-team-intro">
           Ce site a été créé par l'équipe de
           <a href="https://multicraft-info.netlify.app" target="_blank" rel="noopener noreferrer">MultiCraft Info</a>,
           composée de deux personnes :
@@ -219,29 +220,29 @@
           <div class="team-avatar">🎮</div>
           <div>
             <div class="team-name">Lucas76</div>
-            <div class="team-role">Co-fondateur</div>
+            <div class="team-role" data-i18n="about-role-cofounder">Co-fondateur</div>
           </div>
         </div>
         <div class="team-member">
           <div class="team-avatar">⚙️</div>
           <div>
             <div class="team-name">Aurelmattnath</div>
-            <div class="team-role">Co-fondateur</div>
+            <div class="team-role" data-i18n="about-role-cofounder">Co-fondateur</div>
           </div>
         </div>
       </div>
 
       <div class="team-thanks">
         <span class="emoji">🙏</span>
-        <span>L'idée nous a été donnée par <strong style="color: var(--text);">Raphaventure</strong> — merci à lui !</span>
+        <span data-i18n-html="about-thanks">L'idée nous a été donnée par <strong style="color: var(--text);">Raphaventure</strong> — merci à lui !</span>
       </div>
     </section>
 
     <!-- Section : Contact -->
     <section class="about-section">
-      <h2>Contact</h2>
+      <h2 data-i18n="about-contact-title">Contact</h2>
       <div class="about-card">
-        <p>Une question, une suggestion ou envie de contribuer ? Contactez-nous par e-mail.</p>
+        <p data-i18n="about-contact-text">Une question, une suggestion ou envie de contribuer ? Contactez-nous par e-mail.</p>
       </div>
       <div class="contact-block">
         <a href="mailto:creatif.france@outlook.com">
@@ -254,64 +255,20 @@
 </main>
 
 <footer class="site-footer">
-  <p>MultiDB — Store communautaire de mods et textures pour MultiCraft. Non affilié à l'éditeur du jeu.</p>
+  <p data-i18n="footer-text">MultiDB — Store communautaire de mods et textures pour MultiCraft. Non affilié à l'éditeur du jeu.</p>
   <a href="https://deblock-studios.vercel.app/" class="btn-deblock" target="_blank">Deblock Studios</a>
 </footer>
 
+<script src="i18n.js"></script>
 <script>
   // ========== SURVEY & CURSOR HALO ==========
   (function () {
     'use strict';
 
-    var translations = {
-      fr: {
-        'survey-text': "Hey ! L'équipe de MultiDB aimerais connaitre votre avis sur le site. Si vous le souhaitez, un sondage qui ne prend pas plus d'une minute a été créé. Un grand merci à vous",
-        'survey-btn': '🤝 Donner mon avis',
-        'survey-skip': 'Plus tard',
-        'survey-close': 'Fermer'
-      },
-      en: {
-        'survey-text': "Hey! The MultiDB team would like to know your opinion about the site. If you wish, a survey that takes no more than a minute has been created. Many thanks to you",
-        'survey-btn': '🤝 Give my opinion',
-        'survey-skip': 'Later',
-        'survey-close': 'Close'
-      }
-    };
-
-    var currentLang = 'fr';
-
-    function t(key) {
-      return translations[currentLang][key] || translations.fr[key] || key;
-    }
-
-    function detectLanguage() {
-      var saved = localStorage.getItem('multidb-lang');
-      if (saved === 'en' || saved === 'fr') return saved;
-      var browserLang = (navigator.language || navigator.userLanguage).substring(0, 2).toLowerCase();
-      return (browserLang === 'en' || browserLang === 'fr') ? browserLang : 'fr';
-    }
-
-    // La langue est désormais stockée par i18n.js (19 langues possibles) :
-    // cette page n'étant traduite qu'en fr/en, on retombe sur fr pour le reste.
-    var savedLangAbout = localStorage.getItem('multidb-lang');
-    currentLang = (savedLangAbout === 'en' || savedLangAbout === 'fr') ? savedLangAbout : detectLanguage();
-
-    // Survey popup
     var surveyOverlay = document.getElementById('survey-overlay');
     var surveyCloseBtn = document.getElementById('survey-close');
     var surveySkipBtn = document.getElementById('survey-skip');
     var surveyLinkBtn = document.getElementById('survey-link');
-
-    function updateSurveyLanguage() {
-      var surveyTextEl = document.getElementById('survey-text');
-      if (surveyTextEl) surveyTextEl.textContent = t('survey-text');
-      var surveyLinkEl = document.getElementById('survey-link');
-      if (surveyLinkEl) surveyLinkEl.textContent = t('survey-btn');
-      var surveySkipEl = document.getElementById('survey-skip');
-      if (surveySkipEl) surveySkipEl.textContent = t('survey-skip');
-      var surveyCloseEl = document.getElementById('survey-close');
-      if (surveyCloseEl) surveyCloseEl.setAttribute('aria-label', t('survey-close'));
-    }
 
     function showSurveyPopup() {
       if (!surveyOverlay) return;
@@ -340,7 +297,6 @@
       if (surveyLinkBtn) surveyLinkBtn.addEventListener('click', dismissSurvey);
     }
 
-    updateSurveyLanguage();
     setTimeout(showSurveyPopup, 1500);
 
     // Cursor halo (same as main site)
@@ -359,11 +315,11 @@
 
 <div class="survey-overlay" id="survey-overlay">
   <div class="survey-modal">
-    <button type="button" class="survey-close" id="survey-close" aria-label="Fermer">✕</button>
-    <p id="survey-text">Hey ! L'équipe de MultiDB aimerais connaitre votre avis sur le site. Si vous le souhaitez, un sondage qui ne prend pas plus d'une minute a été créé. Un grand merci à vous</p>
+    <button type="button" class="survey-close" id="survey-close" aria-label="Fermer" data-i18n-aria-label="annex-close">✕</button>
+    <p id="survey-text" data-i18n="survey-text">Nous aimerions connaitre votre avis sur MultiDB. Nous avons créé un sondage : il ne dure pas plus d'une minute à remplir ! Un grand merci à ceux qui le feront, vous aidez le développement de MultiDB.</p>
     <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 1.25rem;">
-      <a href="https://framaforms.org/multidb-1785415778" class="survey-btn" id="survey-link" target="_blank" rel="noopener noreferrer">🤝 Donner mon avis</a>
-      <button type="button" class="survey-skip" id="survey-skip">Plus tard</button>
+      <a href="https://framaforms.org/multidb-1785415778" class="survey-btn" id="survey-link" target="_blank" rel="noopener noreferrer" data-i18n="survey-btn">🤝 Donner mon avis</a>
+      <button type="button" class="survey-skip" id="survey-skip" data-i18n="survey-skip">Plus tard</button>
     </div>
   </div>
 </div>

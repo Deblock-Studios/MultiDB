@@ -11,9 +11,41 @@
     } catch (e) {}
   })();
 </script>
-<title id="page-title">MultiDB — Mods & Textures pour MultiCraft</title>
-<meta name="description" id="page-description" content="MultiDB, le store communautaire de mods et textures pour MultiCraft.">
+<title data-i18n="dmca-page-title">DMCA — MultiDB</title>
+<meta name="description" data-i18n-content="dmca-page-desc" content="Signaler un mod ou un pack de textures pour violation du DMCA.">
 <link rel="stylesheet" href="style.css">
+<style>
+  .dmca-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem 2rem;
+    color: var(--text-muted);
+    line-height: 1.8;
+    font-size: 1rem;
+  }
+
+  .dmca-card p + p {
+    margin-top: 0.85rem;
+  }
+
+  .dmca-card ul {
+    margin: 0.75rem 0 0.75rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .dmca-card strong {
+    color: var(--text);
+  }
+
+  @media (max-width: 560px) {
+    .dmca-card {
+      padding: 1.25rem 1.1rem;
+    }
+  }
+</style>
 </head>
 <body>
 
@@ -22,71 +54,117 @@
 
 <header class="site-header">
   <div class="header-inner">
-    <a href="#/" class="logo" id="logo-home">
-      <span class="logo">
-  <img src="/icon.png" alt="Logo" style="width: 2em; height: 2em; vertical-align: middle;" />
-</span>
+    <a href="index.html" class="logo">
+      <img src="icon.png" alt="Logo" style="width: 2em; height: 2em; vertical-align: middle;" />
       <span class="logo-text">Multi<em>DB</em></span>
     </a>
-    <div class="search-bar" id="search-wrapper">
-      <span class="search-icon">🔍</span>
-      <input type="text" id="search-input" placeholder="Rechercher un mod, un auteur…" autocomplete="off">
-    </div>
-    <div class="lang-switch" id="lang-switch" role="group" aria-label="Choix de la langue">
-      <button type="button" class="lang-btn active" data-lang="fr">🇫🇷</button>
-      <button type="button" class="lang-btn" data-lang="en">🇬🇧</button>
+    <div style="display:flex; gap: 0.75rem; align-items:center; flex-shrink: 0;">
+      <a href="index.html" class="btn btn-ghost" style="padding: 0.55rem 1.1rem; font-size: 0.88rem;" data-i18n="annex-back">← Accueil</a>
+      <div class="lang-switcher" id="lang-switcher" aria-label="Language / Langue"></div>
     </div>
   </div>
 </header>
 
 <main id="app">
+  <div class="page active">
 
-  <section class="page active" id="page-home">
     <div class="page-header">
-      <h1 id="hero-title">DMCA></h1>
-      <p id="hero-subtitle">Report a mod or a texture pack for DMCA.</p>
+      <h1 data-i18n="dmca-heading">DMCA</h1>
+      <p style="color: var(--text-muted);" data-i18n="dmca-subtitle">Signaler un mod ou un pack de textures pour violation du DMCA.</p>
     </div>
 
-   <p>
-        We take the respect of copyright laws very seriously. 
-        If you notice that a resource on our website infringes upon your intellectual property rights, 
-        you may contact us to request its removal.
-    </p>
-    <p>
-        You can contact us via email at <strong>deblock-studios@proton.me</strong>.
-        The email must include:
-    </p>
-    <ul>
-        <li>Your name and the company or organization holding the copyright for the resource in question;</li>
-        <li>The link to the resource infringing upon your intellectual property rights.</li>
-    </ul>
-    <p>
-        Upon receipt of your request, our team will make every effort to process it within 30 days. 
-        If, after this period, the resource infringing upon your intellectual property rights is still available on our website, 
-        please follow up with us. Our team consists of volunteers, so it is possible that your request may not have been processed in time.
-    </p>
+    <div class="dmca-card">
+      <p data-i18n="dmca-p1">
+        Nous prenons le respect des lois sur le droit d'auteur très au sérieux. Si vous constatez qu'une ressource de notre site porte atteinte à vos droits de propriété intellectuelle, vous pouvez nous contacter pour demander sa suppression.
+      </p>
+      <p data-i18n-html="dmca-p2">
+        Vous pouvez nous contacter par e-mail à <strong>deblock-studios@proton.me</strong>. L'e-mail doit contenir :
+      </p>
+      <ul>
+        <li data-i18n="dmca-li-1">Votre nom et la société ou l'organisation titulaire des droits d'auteur sur la ressource concernée ;</li>
+        <li data-i18n="dmca-li-2">Le lien vers la ressource qui porte atteinte à vos droits de propriété intellectuelle.</li>
+      </ul>
+      <p data-i18n="dmca-p3">
+        Dès réception de votre demande, notre équipe fera tout son possible pour la traiter sous 30 jours. Si, après ce délai, la ressource en cause est toujours disponible sur notre site, relancez-nous. Notre équipe est composée de bénévoles : votre demande peut donc ne pas avoir été traitée dans les délais.
+      </p>
+    </div>
+
+  </div>
+</main>
 
 <footer class="site-footer">
-  <p id="footer-text">MultiDB — Store communautaire de mods et textures pour MultiCraft. Non affilié à l'éditeur du jeu.</p>
-  <a href="https://multidb.vercel.app/about.html">About</a>.
-  <a href="legal.html">Legal</a>.
+  <p data-i18n="footer-text">MultiDB — Store communautaire de mods et textures pour MultiCraft. Non affilié à l'éditeur du jeu.</p>
+  <a href="https://multidb.vercel.app/about.html" data-i18n="footer-about">À propos</a>.
+  <a href="legal.html" data-i18n="footer-legal">Légal</a>.
   <br><a href="https://deblock-studios.vercel.app/" class="btn-deblock" target="_blank">Deblock Studios</a>
 </footer>
 
-<script src="script.js"></script>
+<script src="i18n.js"></script>
   <!-- 100% privacy-first analytics -->
 <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
 
 <div class="survey-overlay" id="survey-overlay">
   <div class="survey-modal">
-    <button type="button" class="survey-close" id="survey-close" aria-label="Fermer">✕</button>
-    <p id="survey-text">Hey ! L'équipe de MultiDB aimerais connaitre votre avis sur le site. Si vous le souhaitez, un sondage qui ne prend pas plus d'une minute a été créé. Un grand merci à vous</p>
+    <button type="button" class="survey-close" id="survey-close" aria-label="Fermer" data-i18n-aria-label="annex-close">✕</button>
+    <p id="survey-text" data-i18n="survey-text">Nous aimerions connaitre votre avis sur MultiDB. Nous avons créé un sondage : il ne dure pas plus d'une minute à remplir ! Un grand merci à ceux qui le feront, vous aidez le développement de MultiDB.</p>
     <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 1.25rem;">
-      <a href="https://framaforms.org/multidb-1785415778" class="survey-btn" id="survey-link" target="_blank" rel="noopener noreferrer">🤝 Donner mon avis</a>
-      <button type="button" class="survey-skip" id="survey-skip">Plus tard</button>
+      <a href="https://framaforms.org/multidb-1785415778" class="survey-btn" id="survey-link" target="_blank" rel="noopener noreferrer" data-i18n="survey-btn">🤝 Donner mon avis</a>
+      <button type="button" class="survey-skip" id="survey-skip" data-i18n="survey-skip">Plus tard</button>
     </div>
   </div>
 </div>
+
+<script>
+  // Survey popup & cursor halo (dmca.html)
+  (function () {
+    'use strict';
+
+    var surveyOverlay = document.getElementById('survey-overlay');
+    var surveyCloseBtn = document.getElementById('survey-close');
+    var surveySkipBtn = document.getElementById('survey-skip');
+    var surveyLinkBtn = document.getElementById('survey-link');
+
+    function showSurveyPopup() {
+      if (!surveyOverlay) return;
+      if (localStorage.getItem('multidb-survey-dismissed')) return;
+      surveyOverlay.classList.add('active');
+    }
+
+    function closeSurvey() {
+      if (surveyOverlay) surveyOverlay.classList.remove('active');
+    }
+
+    function dismissSurvey() {
+      closeSurvey();
+      localStorage.setItem('multidb-survey-dismissed', 'true');
+    }
+
+    if (surveyOverlay) {
+      if (surveyCloseBtn) surveyCloseBtn.addEventListener('click', dismissSurvey);
+      if (surveySkipBtn) surveySkipBtn.addEventListener('click', dismissSurvey);
+      surveyOverlay.addEventListener('click', function (e) {
+        if (e.target === surveyOverlay) dismissSurvey();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') dismissSurvey();
+      });
+      if (surveyLinkBtn) surveyLinkBtn.addEventListener('click', dismissSurvey);
+    }
+
+    setTimeout(showSurveyPopup, 1500);
+
+    var halo = document.getElementById('cursor-halo');
+    if (halo) {
+      document.addEventListener('mousemove', function (e) {
+        halo.style.transform = 'translate(' + (e.clientX - 50) + 'px, ' + (e.clientY - 50) + 'px)';
+        document.body.classList.add('cursor-active');
+      });
+      document.addEventListener('mouseleave', function () {
+        document.body.classList.remove('cursor-active');
+      });
+    }
+  })();
+</script>
 
 </body>
 </html>

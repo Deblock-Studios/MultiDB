@@ -11,8 +11,8 @@
     } catch (e) {}
   })();
 </script>
-<title>Tutoriel — MultiDB</title>
-<meta name="description" content="Tutoriel interactif pour installer des mods et textures sur MultiCraft.">
+<title data-i18n="tuto-page-title">Tutoriel — MultiDB</title>
+<meta name="description" data-i18n-content="tuto-page-desc" content="Tutoriel interactif pour installer des mods et textures sur MultiCraft.">
 <link rel="stylesheet" href="style.css">
 <style>
 .tuto-hero {
@@ -286,10 +286,7 @@
       <span class="logo-text">Multi<em>DB</em></span>
     </a>
     <nav style="display:flex; gap: 0.75rem; flex-shrink: 0; align-items:center;">
-      <div class="lang-switch" role="group" aria-label="Choix de la langue">
-        <button type="button" class="lang-btn active" data-lang="fr">🇫🇷</button>
-        <button type="button" class="lang-btn" data-lang="en">🇬🇧</button>
-      </div>
+      <div class="lang-switcher" id="lang-switcher" aria-label="Language / Langue"></div>
       <a href="index.html" class="btn btn-ghost" style="padding: 0.55rem 1.1rem; font-size: 0.88rem;" id="back-home-btn">← <span id="back-label">Accueil</span></a>
     </nav>
   </div>
@@ -371,278 +368,20 @@
 </main>
 
 <footer class="site-footer">
-  <p id="footer-text">MultiDB — Store communautaire de mods et textures pour MultiCraft. Non affilié à l'éditeur du jeu.</p>
+  <p id="footer-text" data-i18n="footer-text">MultiDB — Store communautaire de mods et textures pour MultiCraft. Non affilié à l'éditeur du jeu.</p>
   <a href="https://deblock-studios.vercel.app/" class="btn-deblock" target="_blank">Deblock Studios</a>
 </footer>
 
+<script src="i18n.js"></script>
 <script>
 (function () {
   'use strict';
 
-  // ========== TRANSLATIONS ==========
-  var translations = {
-    fr: {
-      'page-title': 'Tutoriel — MultiDB',
-      'page-desc': 'Tutoriel interactif pour installer des mods, textures et jeux sur MultiCraft.',
-      'tuto-title': 'Tutoriel',
-      'tuto-subtitle': 'Installe facilement des mods, des packs de textures et des jeux sur MultiCraft.',
-      'bc-type': 'Type',
-      'bc-os': 'OS',
-      'bc-result': 'Résultat',
-      'q1-title': 'Que veux-tu installer ?',
-      'q1-sub': 'Choisis entre un mod, un pack de textures ou un jeu.',
-      'choice-mod': 'Mod',
-      'choice-mod-sub': 'Ajoute des fonctionnalités',
-      'choice-texture': 'Texture pack',
-      'choice-texture-sub': "Change l'apparence du jeu",
-      'choice-game': 'Jeu',
-      'choice-game-sub': 'Joue à un autre jeu',
-      'q2-title': "Quel est ton système d'exploitation ?",
-      'q2-sub': 'Sélectionne la plateforme sur laquelle tu joues.',
-      'os-help': 'iPhone/iPad/Mac = iOS/macOS · Samsung/Xiaomi/Oppo etc. = Android',
-      'os-ios-label': 'iOS / macOS',
-      'os-win-label': 'Windows',
-      'tuto-for': 'Tutoriel pour',
-      'tuto-folder-label': 'dossier',
-      'restart-label': 'Recommencer',
-      'back-label': 'Accueil',
-      'footer-text': 'MultiDB — Store communautaire de mods et textures pour MultiCraft. Non affilié à l\'éditeur du jeu.',
-
-      // Mod - Android
-      'mod-android-title': '🧩 Installer un mod sur Android',
-      'mod-android-intro': 'Pour installer un mod sur Android, suis ces étapes :',
-      'mod-android-req-title': 'Tu auras besoin :',
-      'mod-android-req-1': "Soit d'un gestionnaire de fichiers supportant l'accès aux fichiers d'applications comme MT Manager",
-      'mod-android-req-2': "Soit d'un ordinateur et d'un câble",
-      'mod-android-note': 'Ici nous avons détaillé les étapes pour MT Manager.',
-      'mod-android-step1': 'Télécharge le mod de ton choix et extrais le ZIP.',
-      'mod-android-step2': "Ouvre MT Manager. Sur la partie gauche de l'application, ouvre le dossier Downloads et cherche le dossier du mod.",
-      'mod-android-step3': "Sur la partie droite de l'application, ouvre le dossier Android, puis data, puis com.multicraft.game, puis files, puis mods.",
-      'mod-android-step4': "Sur la partie gauche de l'application, reste appuyé sur le dossier du mod et clique sur « move -> ».",
-      'mod-android-step5': "Va dans le dossier du monde dans lequel tu veux installer le mod (dossier worlds), ouvre le fichier world.mt et ajoute la ligne « load_mod_&lt;nom du dossier du mod&gt; = mods/&lt;nom du dossier du mod&gt; ». Tu peux ensuite jouer avec le mod !",
-
-      // Mod - iOS/iPadOS (merci à byerknuta)
-      'mod-ios-title': '🧩 Installer un mod sur iOS / iPadOS',
-      'mod-ios-req-title': 'Tu auras besoin :',
-      'mod-ios-req-1': "De l'application Acode",
-      'mod-ios-step1': "Ouvre le gestionnaire de fichiers standard et décompresse l'archive.",
-      'mod-ios-step2': 'Copie le dossier du mod dans : Mon iPhone > multicraft > mods',
-      'mod-ios-step3': "Récupère le fichier world.mt et copie-le dans l'application Acode.",
-      'mod-ios-step4': 'Ouvre Acode et ouvre le gestionnaire de fichiers.',
-      'mod-ios-step5': 'Sélectionne le fichier world.mt et ouvre-le.',
-      'mod-ios-step6': 'Ajoute à la fin : load_mod_modname = mods/modname',
-      'mod-ios-credit': 'Merci à byerknuta pour ce tutoriel !',
-
-      // Mod - Windows/Linux
-      'mod-windows-title': '🧩 Installer un mod sur Windows',
-      'mod-windows-impossible': 'Impossible, la version Windows de MultiCraft n\'ayant pas de solo.',
-      'mod-linux-title': '🧩 Installer un mod sur Linux',
-      'mod-linux-impossible': 'Impossible, la version Windows de MultiCraft (utilisée via Wine) n\'ayant pas de solo.',
-
-      // Texture - Windows
-      'texture-windows-title': '🎨 Installer un texture pack sur Windows',
-      'texture-windows-step1': "Télécharge le pack de ton choix et extrais le zip. Ensuite copie le dossier.",
-      'texture-windows-step2': "Dans le dossier Windows (C:), clique sur Users, puis sur ton nom, puis sur AppData, puis sur Roaming, après clique sur MultiCraft et enfin sur textures. Colle le dossier du pack.",
-      'texture-windows-step3': "Ouvre MultiCraft, dans les paramètres clique sur « Packs de textures ». Cherche le pack de texture que tu as installé et clique sur la coche verte. Tu peux ensuite jouer avec le pack de texture en solo et en multijoueur !",
-
-      // Texture - Linux
-      'texture-linux-title': '🎨 Installer un texture pack sur Linux',
-      'texture-linux-note': 'Les instructions pour Linux sont basées sur l\'utilisation de Wine, car MultiCraft ne propose pas de version Linux.',
-      'texture-linux-step1': "Télécharge le pack de ton choix et extrais le zip. Ensuite copie le dossier.",
-      'texture-linux-step2': "Rends-toi sur ton dossier principal (/home/tonnom). Ensuite, clique sur « Affichage » en haut puis sur « Afficher les fichiers cachés ». Tu verras ensuite le dossier « .wine ». Ouvre-le, puis clique sur drive_c puis Program Files puis MultiCraft et enfin sur textures. Colle le dossier du pack.",
-      'texture-linux-step3': "Ouvre MultiCraft, dans les paramètres clique sur « Packs de textures ». Cherche le pack de texture que tu as installé et clique sur la coche verte. Tu peux ensuite jouer avec le pack de texture en solo et en multijoueur !",
-
-      // Texture - Android
-      'texture-android-title': '🎨 Installer un texture pack sur Android',
-      'texture-android-req-title': "Tu auras besoin :",
-      'texture-android-req-1': "Soit d'un gestionnaire de fichiers supportant l'accès aux fichiers d'applications comme MT Manager",
-      'texture-android-req-2': "Soit d'un ordinateur et d'un câble",
-      'texture-android-note': 'Ici nous avons détaillé les étapes pour MT Manager.',
-      'texture-android-step1': "Télécharge le pack de ton choix et extrais le ZIP.",
-      'texture-android-step2': "Ouvre MT Manager. Sur la partie gauche de l'application, ouvre le dossier Downloads et cherche le dossier du pack.",
-      'texture-android-step3': "Sur la partie droite de l'application, ouvre le dossier Android, puis data, puis com.multicraft.game, puis files, puis textures.",
-      'texture-android-step4': "Sur la partie gauche de l'application, reste appuyé sur le dossier du pack et clique sur « move -> ».",
-      'texture-android-step5': "Ouvre MultiCraft, dans les paramètres clique sur « Packs de textures ». Cherche le pack de texture que tu as installé et clique sur la coche verte. Tu peux ensuite jouer avec le pack de texture en solo et en multijoueur !",
-
-      // Texture - iOS/macOS
-      'texture-ios-title': '🎨 Installer un texture pack sur iOS / macOS',
-      'texture-ios-disclaimer': "Aucun membre de notre équipe n'est sur iOS / macOS donc nous ne savons pas si ce tutoriel est précis. Désolés :(",
-      'texture-ios-step1': "Télécharge le pack de ton choix et extrais le zip. Ensuite copie le dossier.",
-      'texture-ios-step2': "Dans « Mon iPhone » ou « Mon iPad », trouve le dossier MultiCraft. Ouvre-le et ouvre le dossier textures. Ensuite colle le dossier du pack.",
-      'texture-ios-step3': "Ouvre MultiCraft, dans les paramètres clique sur « Packs de textures ». Cherche le pack de texture que tu as installé et clique sur la coche verte. Tu peux ensuite jouer avec le pack de texture en solo et en multijoueur !",
-
-      // Jeux - Windows
-      'game-windows-title': '🎮 Installer un jeu sur Windows',
-      'game-windows-step1': "Télécharge le jeu de ton choix et extrais le zip. Ensuite copie le dossier.",
-      'game-windows-step2': "Dans le dossier Windows (C:), clique sur Users, puis sur ton nom, puis sur AppData, puis sur Roaming, après clique sur MultiCraft et enfin sur games. Colle le dossier du jeu.",
-      'game-windows-step3': "Ouvre MultiCraft, clique sur « Créer un monde » et sélectionne le jeu que tu as installé. Tu peux ensuite jouer !",
-
-      // Jeux - Linux
-      'game-linux-title': '🎮 Installer un jeu sur Linux',
-      'game-linux-note': 'Les instructions pour Linux sont basées sur l\'utilisation de Wine, car MultiCraft ne propose pas de version Linux.',
-      'game-linux-step1': "Télécharge le jeu de ton choix et extrais le zip. Ensuite copie le dossier.",
-      'game-linux-step2': "Rends-toi sur ton dossier principal (/home/tonnom). Ensuite, clique sur « Affichage » en haut puis sur « Afficher les fichiers cachés ». Tu verras ensuite le dossier « .wine ». Ouvre-le, puis clique sur drive_c puis Program Files puis MultiCraft et enfin sur games. Colle le dossier du jeu.",
-      'game-linux-step3': "Ouvre MultiCraft, clique sur « Créer un monde » et sélectionne le jeu que tu as installé. Tu peux ensuite jouer !",
-
-      // Jeux - Android
-      'game-android-title': '🎮 Installer un jeu sur Android',
-      'game-android-req-title': "Tu auras besoin :",
-      'game-android-req-1': "Soit d'un gestionnaire de fichiers supportant l'accès aux fichiers d'applications comme MT Manager",
-      'game-android-req-2': "Soit d'un ordinateur et d'un câble",
-      'game-android-note': 'Ici nous avons détaillé les étapes pour MT Manager.',
-      'game-android-step1': "Télécharge le jeu de ton choix et extrais le ZIP.",
-      'game-android-step2': "Ouvre MT Manager. Sur la partie gauche de l'application, ouvre le dossier Downloads et cherche le dossier du jeu.",
-      'game-android-step3': "Sur la partie droite de l'application, ouvre le dossier Android, puis data, puis com.multicraft.game, puis files, puis games.",
-      'game-android-step4': "Sur la partie gauche de l'application, reste appuyé sur le dossier du jeu et clique sur « move -> ».",
-      'game-android-step5': "Ouvre MultiCraft, clique sur « Créer un monde » et sélectionne le jeu que tu as installé. Tu peux ensuite jouer !",
-
-      // Jeux - iOS/macOS
-      'game-ios-title': '🎮 Installer un jeu sur iOS / macOS',
-      'game-ios-disclaimer': "Aucun membre de notre équipe n'est sur iOS / macOS donc nous ne savons pas si ce tutoriel est précis. Désolés :(",
-      'game-ios-step1': "Télécharge le jeu de ton choix et extrais le zip. Ensuite copie le dossier.",
-      'game-ios-step2': "Dans « Mon iPhone » ou « Mon iPad », trouve le dossier MultiCraft. Ouvre-le et ouvre le dossier games. Ensuite colle le dossier du jeu.",
-      'game-ios-step3': "Ouvre MultiCraft, clique sur « Créer un monde » et sélectionne le jeu que tu as installé. Tu peux ensuite jouer !",
-
-      'survey-text': "Hey ! L'équipe de MultiDB aimerais connaitre votre avis sur le site. Si vous le souhaitez, un sondage qui ne prend pas plus d'une minute a été créé. Un grand merci à vous",
-      'survey-btn': '🤝 Donner mon avis',
-      'survey-skip': 'Plus tard'
-    },
-
-    en: {
-      'page-title': 'Tutorial — MultiDB',
-      'page-desc': 'Interactive tutorial to install mods, textures and games on MultiCraft.',
-      'tuto-title': 'Tutorial',
-      'tuto-subtitle': 'Easily install mods, texture packs and games on MultiCraft.',
-      'bc-type': 'Type',
-      'bc-os': 'OS',
-      'bc-result': 'Result',
-      'q1-title': 'What do you want to install?',
-      'q1-sub': 'Choose between a mod, a texture pack or a game.',
-      'choice-mod': 'Mod',
-      'choice-mod-sub': 'Adds features',
-      'choice-texture': 'Texture pack',
-      'choice-texture-sub': "Changes the game's look",
-      'choice-game': 'Game',
-      'choice-game-sub': 'Play another game',
-      'q2-title': 'What is your operating system?',
-      'q2-sub': 'Select the platform you play on.',
-      'os-help': 'iPhone/iPad/Mac = iOS/macOS · Samsung/Xiaomi/Oppo etc. = Android',
-      'os-ios-label': 'iOS / macOS',
-      'os-win-label': 'Windows',
-      'tuto-for': 'Tutorial for',
-      'tuto-folder-label': 'folder',
-      'restart-label': 'Restart',
-      'back-label': 'Home',
-      'footer-text': 'MultiDB — Community store of mods and textures for MultiCraft. Not affiliated with MultiCraft.',
-
-      // Mod - Android
-      'mod-android-title': '🧩 Install a mod on Android',
-      'mod-android-intro': 'To install a mod on Android, follow these steps:',
-      'mod-android-req-title': 'You will need:',
-      'mod-android-req-1': 'Either a file manager that supports app data access, like MT Manager',
-      'mod-android-req-2': 'Or a computer and a cable',
-      'mod-android-note': 'Here are the detailed steps for MT Manager.',
-      'mod-android-step1': 'Download the mod of your choice and extract the ZIP.',
-      'mod-android-step2': 'Open MT Manager. On the left side, open the Downloads folder and find the mod folder.',
-      'mod-android-step3': 'On the right side, open Android > data > com.multicraft.game > files > mods.',
-      'mod-android-step4': 'On the left side, long-press the mod folder and tap "move ->".',
-      'mod-android-step5': 'Go to the folder of the world where you want to install the mod (the worlds folder), open the world.mt file and add the line "load_mod_&lt;mod folder name&gt; = mods/&lt;mod folder name&gt;". You can now play with the mod!',
-
-      // Mod - iOS/iPadOS (thanks to byerknuta)
-      'mod-ios-title': '🧩 Install a mod on iOS / iPadOS',
-      'mod-ios-req-title': 'You will need:',
-      'mod-ios-req-1': 'The Acode app',
-      'mod-ios-step1': 'Open the standard file manager and unzip the archive.',
-      'mod-ios-step2': 'Copy the mod folder to: On My iPhone > multicraft > mods',
-      'mod-ios-step3': 'Grab the world.mt file and copy it to the Acode app.',
-      'mod-ios-step4': 'Open Acode and open the file manager.',
-      'mod-ios-step5': 'Select the world.mt file and open it.',
-      'mod-ios-step6': 'Add this at the end: load_mod_modname = mods/modname',
-      'mod-ios-credit': 'Thanks to byerknuta for this tutorial!',
-
-      // Mod - Windows/Linux
-      'mod-windows-title': '🧩 Install a mod on Windows',
-      'mod-windows-impossible': 'Not possible — the Windows version of MultiCraft does not have single-player mode.',
-      'mod-linux-title': '🧩 Install a mod on Linux',
-      'mod-linux-impossible': 'Not possible — the Windows version of MultiCraft (used via Wine) does not have single-player mode.',
-
-      // Texture - Windows
-      'texture-windows-title': '🎨 Install a texture pack on Windows',
-      'texture-windows-step1': 'Download the pack of your choice and extract the zip. Then copy the folder.',
-      'texture-windows-step2': 'In the Windows (C:) drive, click Users > your username > AppData > Roaming > MultiCraft > textures. Paste the pack folder.',
-      'texture-windows-step3': 'Open MultiCraft, go to Settings > "Texture packs". Find your pack and click the green checkmark. You can now play with it in singleplayer and multiplayer!',
-
-      // Texture - Linux
-      'texture-linux-title': '🎨 Install a texture pack on Linux',
-      'texture-linux-note': 'These instructions are based on using Wine, as MultiCraft does not offer a native Linux version.',
-      'texture-linux-step1': 'Download the pack of your choice and extract the zip. Then copy the folder.',
-      'texture-linux-step2': 'Go to your home folder (/home/yourname). Click "View" > "Show hidden files". Find the ".wine" folder. Open it, then drive_c > Program Files > MultiCraft > textures. Paste the pack folder.',
-      'texture-linux-step3': 'Open MultiCraft, go to Settings > "Texture packs". Find your pack and click the green checkmark. You can now play with it in singleplayer and multiplayer!',
-
-      // Texture - Android
-      'texture-android-title': '🎨 Install a texture pack on Android',
-      'texture-android-req-title': 'You will need:',
-      'texture-android-req-1': 'Either a file manager that supports app data access, like MT Manager',
-      'texture-android-req-2': 'Or a computer and a cable',
-      'texture-android-note': 'Here are the detailed steps for MT Manager.',
-      'texture-android-step1': 'Download the pack of your choice and extract the ZIP.',
-      'texture-android-step2': 'Open MT Manager. On the left side, open the Downloads folder and find the pack folder.',
-      'texture-android-step3': 'On the right side, open Android > data > com.multicraft.game > files > textures.',
-      'texture-android-step4': 'On the left side, long-press the pack folder and tap "move ->".',
-      'texture-android-step5': 'Open MultiCraft, go to Settings > "Texture packs". Find the pack and tap the green checkmark. Play in singleplayer and multiplayer!',
-
-      // Texture - iOS/macOS
-      'texture-ios-title': '🎨 Install a texture pack on iOS / macOS',
-      'texture-ios-disclaimer': 'No one on our team uses iOS or macOS, so we are not sure if this tutorial is accurate. Sorry :(',
-      'texture-ios-step1': 'Download the pack of your choice and extract the zip. Then copy the folder.',
-      'texture-ios-step2': 'In "On My iPhone" or "On My iPad", locate the MultiCraft folder. Open it, then open the textures folder. Paste the pack folder.',
-      'texture-ios-step3': 'Open MultiCraft, go to Settings > "Texture packs". Find the pack and click the green checkmark. Play in singleplayer and multiplayer!',
-
-      // Games - Windows
-      'game-windows-title': '🎮 Install a game on Windows',
-      'game-windows-step1': 'Download the game of your choice and extract the zip. Then copy the folder.',
-      'game-windows-step2': 'In the Windows (C:) drive, click Users > your username > AppData > Roaming > MultiCraft > games. Paste the game folder.',
-      'game-windows-step3': 'Open MultiCraft, click "Create a world" and select the game you installed. You can now play!',
-
-      // Games - Linux
-      'game-linux-title': '🎮 Install a game on Linux',
-      'game-linux-note': 'These instructions are based on using Wine, as MultiCraft does not offer a native Linux version.',
-      'game-linux-step1': 'Download the game of your choice and extract the zip. Then copy the folder.',
-      'game-linux-step2': 'Go to your home folder (/home/yourname). Click "View" > "Show hidden files". Find the ".wine" folder. Open it, then drive_c > Program Files > MultiCraft > games. Paste the game folder.',
-      'game-linux-step3': 'Open MultiCraft, click "Create a world" and select the game you installed. You can now play!',
-
-      // Games - Android
-      'game-android-title': '🎮 Install a game on Android',
-      'game-android-req-title': 'You will need:',
-      'game-android-req-1': 'Either a file manager that supports app data access, like MT Manager',
-      'game-android-req-2': 'Or a computer and a cable',
-      'game-android-note': 'Here are the detailed steps for MT Manager.',
-      'game-android-step1': 'Download the game of your choice and extract the ZIP.',
-      'game-android-step2': 'Open MT Manager. On the left side, open the Downloads folder and find the game folder.',
-      'game-android-step3': 'On the right side, open Android > data > com.multicraft.game > files > games.',
-      'game-android-step4': 'On the left side, long-press the game folder and tap "move ->".',
-      'game-android-step5': 'Open MultiCraft, tap "Create a world" and select the game you installed. You can now play!',
-
-      // Games - iOS/macOS
-      'game-ios-title': '🎮 Install a game on iOS / macOS',
-      'game-ios-disclaimer': 'No one on our team uses iOS or macOS, so we are not sure if this tutorial is accurate. Sorry :(',
-      'game-ios-step1': 'Download the game of your choice and extract the zip. Then copy the folder.',
-      'game-ios-step2': 'In "On My iPhone" or "On My iPad", locate the MultiCraft folder. Open it, then open the games folder. Paste the game folder.',
-      'game-ios-step3': 'Open MultiCraft, click "Create a world" and select the game you installed. You can now play!',
-
-      'survey-text': "Hey! The MultiDB team would like to know your opinion about the site. If you wish, a survey that takes no more than a minute has been created. Many thanks to you",
-      'survey-btn': '🤝 Give my opinion',
-      'survey-skip': 'Later'
-    }
-  };
-
-  var currentLang = 'fr';
   var currentType = null;
   var currentOs = null;
   var targetMod = null;
 
   // ========== DOM REFS ==========
-  var langBtns = document.querySelectorAll('.lang-btn');
   var steps = {
     1: document.getElementById('step-1'),
     2: document.getElementById('step-2'),
@@ -652,22 +391,18 @@
 
   // ========== LANGUAGE ==========
   function t(key) {
-    return translations[currentLang] && translations[currentLang][key] !== undefined
-      ? translations[currentLang][key]
-      : (translations.fr[key] || key);
+    if (window.i18n) return window.i18n.t(key);
+    return key;
   }
 
-  function detectLanguage() {
-    var saved = localStorage.getItem('multidb-lang');
-    if (saved === 'en' || saved === 'fr') return saved;
-    var browserLang = (navigator.language || navigator.userLanguage).substring(0, 2).toLowerCase();
-    return (browserLang === 'en' || browserLang === 'fr') ? browserLang : 'fr';
+  function currentLangCode() {
+    return (window.i18n && window.i18n.lang) || 'fr';
   }
 
   function updateUI() {
-    document.documentElement.lang = currentLang;
-    document.title = t('page-title');
-    document.querySelector('meta[name="description"]').content = t('page-desc');
+    document.documentElement.lang = currentLangCode();
+    document.title = t('tuto-page-title');
+    document.querySelector('meta[name="description"]').content = t('tuto-page-desc');
     document.getElementById('tuto-title').innerHTML = '<span class="gradient-text">' + t('tuto-title') + '</span>';
     document.getElementById('tuto-subtitle').textContent = t('tuto-subtitle');
     document.getElementById('bc-type').textContent = t('bc-type');
@@ -696,7 +431,7 @@
     var surveySkipEl = document.getElementById('survey-skip');
     if (surveySkipEl) surveySkipEl.textContent = t('survey-skip');
     var surveyCloseEl = document.getElementById('survey-close');
-    if (surveyCloseEl) surveyCloseEl.setAttribute('aria-label', currentLang === 'fr' ? 'Fermer' : 'Close');
+    if (surveyCloseEl) surveyCloseEl.setAttribute('aria-label', t('annex-close'));
 
     updateTargetBanner();
 
@@ -729,20 +464,6 @@
       .split('&lt;nom du dossier du mod&gt;').join(folder)
       .split('<mod folder name>').join(folder)
       .split('&lt;mod folder name&gt;').join(folder);
-  }
-
-  function setLanguage(lang, keepStored) {
-    if (lang !== 'en' && lang !== 'fr') return;
-    currentLang = lang;
-    if (!keepStored) localStorage.setItem('multidb-lang', lang);
-    langBtns.forEach(function (btn) {
-      if (btn.getAttribute('data-lang') === lang) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
-    });
-    updateUI();
   }
 
   // ========== STEP NAVIGATION ==========
@@ -863,17 +584,12 @@
     goToStep(1);
   });
 
-  // Language
-  langBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      setLanguage(btn.getAttribute('data-lang'));
-    });
-  });
-
   // ========== INIT ==========
-  var savedLang = localStorage.getItem('multidb-lang');
-  currentLang = (savedLang === 'en' || savedLang === 'fr') ? savedLang : detectLanguage();
-  setLanguage(currentLang, true);
+  document.addEventListener('langchange', updateUI);
+  if (window.i18n && window.i18n.ready) {
+    window.i18n.ready.then(updateUI);
+  }
+  updateUI();
   goToStep(1);
 
   // Tutoriel personnalisé : tuto.html?mod=<id> (bouton « Comment l'installer »).
@@ -883,7 +599,7 @@
     var modId = params.get('mod');
     if (!modId) return;
     var CATALOG_BASE = 'https://multidb-cdn.pages.dev/';
-    var lang = String(currentLang || 'fr').toLowerCase();
+    var lang = String(currentLangCode()).toLowerCase();
     function fetchCatalog(url) {
       return fetch(url, { cache: 'no-store' })
         .then(function (res) {
@@ -901,12 +617,6 @@
         .catch(function () {
           if (lang === 'fr') throw new Error('fr');
           return fetchCatalog(CATALOG_BASE + 'mods_fr.json');
-        })
-        .catch(function () {
-          return fetch('mods.json').then(function (res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-          });
         });
     }
     loadCatalog()
@@ -975,11 +685,11 @@
 
 <div class="survey-overlay" id="survey-overlay">
   <div class="survey-modal">
-    <button type="button" class="survey-close" id="survey-close" aria-label="Fermer">✕</button>
-    <p id="survey-text">Hey ! L'équipe de MultiDB aimerais connaitre votre avis sur le site. Si vous le souhaitez, un sondage qui ne prend pas plus d'une minute a été créé. Un grand merci à vous</p>
+    <button type="button" class="survey-close" id="survey-close" aria-label="Fermer" data-i18n-aria-label="annex-close">✕</button>
+    <p id="survey-text" data-i18n="survey-text">Hey ! L'équipe de MultiDB aimerais connaitre votre avis sur le site. Si vous le souhaitez, un sondage qui ne prend pas plus d'une minute a été créé. Un grand merci à vous</p>
     <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 1.25rem;">
-      <a href="https://framaforms.org/multidb-1785415778" class="survey-btn" id="survey-link" target="_blank" rel="noopener noreferrer">🤝 Donner mon avis</a>
-      <button type="button" class="survey-skip" id="survey-skip">Plus tard</button>
+      <a href="https://framaforms.org/multidb-1785415778" class="survey-btn" id="survey-link" target="_blank" rel="noopener noreferrer" data-i18n="survey-btn">🤝 Donner mon avis</a>
+      <button type="button" class="survey-skip" id="survey-skip" data-i18n="survey-skip">Plus tard</button>
     </div>
   </div>
 </div>

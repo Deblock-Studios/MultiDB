@@ -10,9 +10,6 @@ const CDN_CATALOG_BASE = 'https://multidb-cdn.pages.dev/';
 const CDN_FALLBACK_LANG = 'fr';
 const CDN_LANGS = ['fr', 'en', 'es', 'es-mx', 'de', 'pt-br', 'nl', 'ru', 'uk', 'tr', 'zh', 'ja', 'ko', 'hi', 'bn', 'ar', 'id'];
 
-let localMods = [];
-try { localMods = require('../mods.json'); } catch (e) { localMods = []; }
-
 const cdnCache = new Map();
 
 // Langue du catalogue CDN d'après l'en-tête Accept-Language.
@@ -46,8 +43,7 @@ async function fetchCdnCatalog(lang) {
   }
 }
 
-// Catalogue CDN dans la langue demandée ; repli sur le français du CDN,
-// puis sur le mods.json local si le CDN échoue.
+// Catalogue CDN dans la langue demandée ; repli sur le français du CDN.
 async function loadMods(lang) {
   const code = lang || 'fr';
   const cached = cdnCache.get(code);
@@ -60,7 +56,7 @@ async function loadMods(lang) {
       return data;
     } catch (e) { /* langue suivante */ }
   }
-  return Array.isArray(localMods) ? localMods : [];
+  return [];
 }
 
 let templateCache = null;

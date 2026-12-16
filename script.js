@@ -1,7 +1,6 @@
 // ===== MultiDB =====
 // Charge la liste des mods/textures depuis le CDN dans la langue du site
-// (multidb-cdn/mods_<langue>.json), avec repli sur le français du CDN puis
-// sur le mods.json local si le CDN est indisponible.
+// (multidb-cdn/mods_<langue>.json), avec repli sur le français du CDN.
 // Gère l'affichage (liste + page détail), la recherche, la traduction et les filtres
 
 (function () {
@@ -638,7 +637,7 @@
 
   function getLocalizedText(field) {
     if (typeof field === 'object' && field !== null) {
-      // Ancien format (mods.json local) : descriptions par langue.
+      // Description sous forme d'objet { fr, en } : on choisit la langue.
       return field[langCode()] || field.en || field.fr || '';
     }
     return field || '';
@@ -650,7 +649,7 @@
     return typeof count === 'number' ? count : 0;
   }
 
-  // Un mod marqué "new": true dans mods.json est épinglé en tête de liste.
+  // Un mod marqué "new": true dans le catalogue est épinglé en tête de liste.
   function isNew(mod) {
     if (!mod) return false;
     return mod.new === true || mod.new === 'true';
@@ -2941,7 +2940,6 @@
 
   var CDN_CATALOG_BASE = 'https://multidb-cdn.pages.dev/';
   var FALLBACK_CDN_LANG = 'fr';
-  var LOCAL_CATALOG_URL = 'mods.json';
   var catalogLang = null;
   var catalogRequest = 0;
 
@@ -2972,7 +2970,7 @@
 
   // Le catalogue vient du CDN dans la langue du site. Si le fichier de la
   // langue manque (ou renvoie autre chose que du JSON, ex. page HTML), on
-  // essaie le français du CDN, puis le mods.json local.
+  // essaie le français du CDN.
   function loadCatalog(lang) {
     var code = String(lang || catalogLangCode()).toLowerCase();
     var seq = ++catalogRequest;
@@ -2982,14 +2980,6 @@
         if (code === FALLBACK_CDN_LANG) throw err;
         console.warn('[MultiDB] Catalogue « ' + code + ' » indisponible sur le CDN, essai en français :', err && err.message ? err.message : err);
         return fetchCatalogJson(catalogUrl(FALLBACK_CDN_LANG));
-      })
-      .catch(function (err) {
-        console.warn('[MultiDB] Catalogue CDN indisponible, repli sur mods.json local :', err && err.message ? err.message : err);
-        return fetch(LOCAL_CATALOG_URL)
-          .then(function (res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-          });
       })
       .then(function (data) {
         if (seq !== catalogRequest) return null; // une autre langue a été demandée entre-temps
