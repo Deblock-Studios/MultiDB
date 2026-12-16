@@ -6,32 +6,61 @@
 const fs = require('fs');
 const path = require('path');
 
-const CATALOG_URL = 'https://multidb-cdn.pages.dev/mods.json';
+const CDN_CATALOG_BASE = 'https://multidb-cdn.pages.dev/';
+const CDN_FALLBACK_LANG = 'fr';
+const CDN_LANGS = ['fr', 'en', 'es', 'es-mx', 'de', 'pt-br', 'nl', 'ru', 'uk', 'tr', 'zh', 'ja', 'ko', 'hi', 'bn', 'ar', 'id'];
 
 let localMods = [];
 try { localMods = require('../mods.json'); } catch (e) { localMods = []; }
 
-let cdnCache = { data: null, at: 0 };
+const cdnCache = new Map();
 
-// Catalogue depuis le CDN ; repli sur le mods.json local si le CDN échoue.
-async function loadMods() {
-  if (cdnCache.data && Date.now() - cdnCache.at < 60000) return cdnCache.data;
+// Langue du catalogue CDN d'après l'en-tête Accept-Language.
+function langFromAcceptLanguage(header) {
+  const parts = String(header || '').split(',');
+  for (const part of parts) {
+    const tag = part.split(';')[0].trim().toLowerCase().replace('_', '-');
+    if (!tag) continue;
+    if (CDN_LANGS.indexOf(tag) !== -1) return tag;
+    const base = tag.split('-')[0];
+    if (base === 'pt') return 'pt-br';
+    if (CDN_LANGS.indexOf(base) !== -1) return base;
+  }
+  return 'fr';
+}
+
+async function fetchCdnCatalog(lang) {
+  const controller = new AbortController();
+  const timer = setTimeout(function () { controller.abort(); }, 2500);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(function () { controller.abort(); }, 2500);
-    const res = await fetch(CATALOG_URL, {
+    const res = await fetch(CDN_CATALOG_BASE + 'mods_' + encodeURIComponent(lang) + '.json', {
       signal: controller.signal,
       headers: { Accept: 'application/json' },
     });
-    clearTimeout(timer);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     if (!Array.isArray(data)) throw new Error('Invalid format');
-    cdnCache = { data: data, at: Date.now() };
     return data;
-  } catch (e) {
-    return Array.isArray(localMods) ? localMods : [];
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+// Catalogue CDN dans la langue demandée ; repli sur le français du CDN,
+// puis sur le mods.json local si le CDN échoue.
+async function loadMods(lang) {
+  const code = lang || 'fr';
+  const cached = cdnCache.get(code);
+  if (cached && Date.now() - cached.at < 60000) return cached.data;
+  const candidates = code === CDN_FALLBACK_LANG ? [code] : [code, CDN_FALLBACK_LANG];
+  for (const candidate of candidates) {
+    try {
+      const data = await fetchCdnCatalog(candidate);
+      cdnCache.set(code, { data: data, at: Date.now() });
+      return data;
+    } catch (e) { /* langue suivante */ }
+  }
+  return Array.isArray(localMods) ? localMods : [];
 }
 
 let templateCache = null;
@@ -56,6 +85,13 @@ function pickText(field, lang) {
     return field[lang] || field.en || field.fr || '';
   }
   return field || '';
+}
+
+function ogLocale(lang) {
+  if (lang === 'en') return 'en_US';
+  if (lang === 'fr') return 'fr_FR';
+  const parts = lang.split('-');
+  return parts.length === 2 ? parts[0] + '_' + parts[1].toUpperCase() : lang;
 }
 
 function oneLine(text) {
@@ -83,7 +119,8 @@ function injectMeta(html, tags, title, description) {
 }
 
 module.exports = async function handler(req, res) {
-  const mods = await loadMods();
+  const lang = langFromAcceptLanguage(req.headers['accept-language']);
+  const mods = await loadMods(lang);
   const template = getTemplate();
   const queryId = req.query && req.query.id;
   let id = Array.isArray(queryId) ? queryId[0] : queryId;
@@ -107,10 +144,9 @@ module.exports = async function handler(req, res) {
   const host = req.headers['x-forwarded-host'] || req.headers['host'] || 'multidb.vercel.app';
   const proto = req.headers['x-forwarded-proto'] || 'https';
   const origin = proto + '://' + host;
-  const lang = /^en\b/i.test(String(req.headers['accept-language'] || '')) ? 'en' : 'fr';
 
   const name = mod.name || id;
-  const author = mod.author ? (lang === 'en' ? 'By ' : 'Par ') + mod.author : '';
+  const author = mod.author ? (lang === 'fr' ? 'Par ' : 'By ') + mod.author : '';
   const desc = truncate(pickText(mod.description, lang), 180);
   const title = name + ' — MultiDB';
   const metaDesc = truncate((author ? name + ', ' + author + '. ' : name + '. ') + desc, 280);
@@ -128,7 +164,7 @@ module.exports = async function handler(req, res) {
     '<meta property="og:url" content="' + escapeHtml(pageUrl) + '">',
     '<meta property="og:image" content="' + escapeHtml(image) + '">',
     '<meta property="og:image:alt" content="' + escapeHtml(name) + '">',
-    '<meta property="og:locale" content="' + (lang === 'en' ? 'en_US' : 'fr_FR') + '">',
+    '<meta property="og:locale" content="' + escapeHtml(ogLocale(lang)) + '">',
     '<meta name="twitter:card" content="summary_large_image">',
     '<meta name="twitter:title" content="' + escapeHtml(title) + '">',
     '<meta name="twitter:description" content="' + escapeHtml(metaDesc) + '">',

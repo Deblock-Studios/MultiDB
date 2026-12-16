@@ -882,9 +882,10 @@
     try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
     var modId = params.get('mod');
     if (!modId) return;
-    var CATALOG_URL = 'https://multidb-cdn.pages.dev/mods.json';
-    function loadCatalog() {
-      return fetch(CATALOG_URL, { cache: 'no-store' })
+    var CATALOG_BASE = 'https://multidb-cdn.pages.dev/';
+    var lang = String(currentLang || 'fr').toLowerCase();
+    function fetchCatalog(url) {
+      return fetch(url, { cache: 'no-store' })
         .then(function (res) {
           if (!res.ok) throw new Error('HTTP ' + res.status);
           return res.text();
@@ -893,6 +894,13 @@
         .then(function (data) {
           if (!Array.isArray(data)) throw new Error('Format invalide');
           return data;
+        });
+    }
+    function loadCatalog() {
+      return fetchCatalog(CATALOG_BASE + 'mods_' + encodeURIComponent(lang) + '.json')
+        .catch(function () {
+          if (lang === 'fr') throw new Error('fr');
+          return fetchCatalog(CATALOG_BASE + 'mods_fr.json');
         })
         .catch(function () {
           return fetch('mods.json').then(function (res) {

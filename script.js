@@ -1,6 +1,7 @@
 // ===== MultiDB =====
-// Charge la liste des mods/textures depuis le CDN (multidb-cdn/mods.json),
-// avec repli sur le mods.json local si le CDN est indisponible.
+// Charge la liste des mods/textures depuis le CDN dans la langue du site
+// (multidb-cdn/mods_<langue>.json), avec repli sur le français du CDN puis
+// sur le mods.json local si le CDN est indisponible.
 // Gère l'affichage (liste + page détail), la recherche, la traduction et les filtres
 
 (function () {
@@ -637,7 +638,7 @@
 
   function getLocalizedText(field) {
     if (typeof field === 'object' && field !== null) {
-      // Les descriptions de mods.json n'existent qu'en français et en anglais.
+      // Ancien format (mods.json local) : descriptions par langue.
       return field[langCode()] || field.en || field.fr || '';
     }
     return field || '';
@@ -2938,13 +2939,24 @@
 
   // ========== CHARGEMENT DES DONNÉES ==========
 
-  var CATALOG_URL = 'https://multidb-cdn.pages.dev/mods.json';
+  var CDN_CATALOG_BASE = 'https://multidb-cdn.pages.dev/';
+  var FALLBACK_CDN_LANG = 'fr';
   var LOCAL_CATALOG_URL = 'mods.json';
+  var catalogLang = null;
+  var catalogRequest = 0;
 
-  // Le catalogue vient du CDN. Si le CDN renvoie une erreur ou autre chose que
-  // du JSON (ex. page HTML), on retombe sur le mods.json du dépôt.
-  function loadCatalog() {
-    return fetch(CATALOG_URL, { cache: 'no-store' })
+  function catalogLangCode() {
+    return String((window.i18n && window.i18n.lang) || 'fr').toLowerCase();
+  }
+
+  // Un fichier par langue sur le CDN : mods_fr.json, mods_en.json,
+  // mods_es-mx.json, mods_pt-br.json, etc.
+  function catalogUrl(lang) {
+    return CDN_CATALOG_BASE + 'mods_' + encodeURIComponent(lang) + '.json';
+  }
+
+  function fetchCatalogJson(url) {
+    return fetch(url, { cache: 'no-store' })
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.text();
@@ -2955,6 +2967,21 @@
       .then(function (data) {
         if (!Array.isArray(data)) throw new Error('Format invalide');
         return data;
+      });
+  }
+
+  // Le catalogue vient du CDN dans la langue du site. Si le fichier de la
+  // langue manque (ou renvoie autre chose que du JSON, ex. page HTML), on
+  // essaie le français du CDN, puis le mods.json local.
+  function loadCatalog(lang) {
+    var code = String(lang || catalogLangCode()).toLowerCase();
+    var seq = ++catalogRequest;
+    catalogLang = code;
+    return fetchCatalogJson(catalogUrl(code))
+      .catch(function (err) {
+        if (code === FALLBACK_CDN_LANG) throw err;
+        console.warn('[MultiDB] Catalogue « ' + code + ' » indisponible sur le CDN, essai en français :', err && err.message ? err.message : err);
+        return fetchCatalogJson(catalogUrl(FALLBACK_CDN_LANG));
       })
       .catch(function (err) {
         console.warn('[MultiDB] Catalogue CDN indisponible, repli sur mods.json local :', err && err.message ? err.message : err);
@@ -2963,17 +2990,36 @@
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.json();
           });
+      })
+      .then(function (data) {
+        if (seq !== catalogRequest) return null; // une autre langue a été demandée entre-temps
+        return Array.isArray(data) ? data : [];
       });
   }
 
-  loadCatalog()
-    .then(function (data) {
-      mods = Array.isArray(data) ? data : [];
-      whenI18nReady().then(function () {
-        renderList(searchInput.value);
-        route();
+  function applyCatalog(data) {
+    if (!data) return;
+    mods = data;
+    whenI18nReady().then(function () {
+      renderList(searchInput.value);
+      route();
+    });
+  }
+
+  // Recharge le catalogue quand la langue du site change.
+  function syncCatalogWithLang() {
+    var code = catalogLangCode();
+    if (code === catalogLang) return;
+    loadCatalog(code)
+      .then(applyCatalog)
+      .catch(function () {
+        loadError = true;
+        whenI18nReady().then(function () { renderList(''); });
       });
-    })
+  }
+
+  loadCatalog(catalogLangCode())
+    .then(applyCatalog)
     .catch(function () {
       loadError = true;
       whenI18nReady().then(function () { renderList(''); });
@@ -3041,6 +3087,7 @@
       var authorName = authorFromHash();
       if (authorName) renderAuthorPage(authorName);
     }
+    syncCatalogWithLang();
   }
 
   document.addEventListener('langchange', refreshTranslations);
