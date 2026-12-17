@@ -463,6 +463,9 @@ body.cursor-active #cursor-halo {
   font-weight: 500;
   cursor: pointer;
   outline: none;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
   transition: border-color var(--transition), color var(--transition);
 }
 
@@ -1764,10 +1767,20 @@ body.cursor-active #cursor-halo {
     gap: 0.6rem;
   }
 
+  .header-inner {
+    row-gap: 0.55rem;
+  }
+
   .search-bar {
-    order: 3;
+    order: 2;
+    flex: 1 1 180px;
     max-width: none;
-    width: 100%;
+    width: auto;
+    min-width: 0;
+  }
+
+  .deblock-auth-widget {
+    order: 3;
   }
 
   .auth-layout {
@@ -1793,7 +1806,7 @@ body.cursor-active #cursor-halo {
   }
 
   .home-page .page-header {
-    padding: 1.5rem 0 1.25rem;
+    padding: 1.15rem 0 1.1rem;
   }
 
   .home-page .page-header h1 {
@@ -1834,7 +1847,11 @@ body.cursor-active #cursor-halo {
 @media (max-width: 600px) {
   .btn-post-mod {
     margin-left: 0;
-    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .btn-tuto {
+    flex: 0 0 auto;
   }
 
   .sort-control {
@@ -1846,6 +1863,7 @@ body.cursor-active #cursor-halo {
 
   .sort-select {
     flex: 1;
+    width: 0;
   }
 }
 
@@ -1866,6 +1884,22 @@ body.cursor-active #cursor-halo {
   .filter-btn {
     padding: 0.45rem 0.9rem;
     font-size: 0.78rem;
+  }
+
+  .home-page .page-header p {
+    font-size: 0.9rem;
+  }
+
+  .auth-page {
+    padding: 1.5rem 1.1rem;
+  }
+
+  .auth-hero-title {
+    font-size: clamp(1.6rem, 8.5vw, 2.4rem);
+  }
+
+  .auth-panel {
+    padding: 1.25rem 1.1rem;
   }
 }
 
@@ -1906,8 +1940,8 @@ body.cursor-active #cursor-halo {
   }
 
   .lang-menu {
-    right: auto;
-    left: 0;
+    right: 0;
+    left: auto;
   }
 
   .btn-deblock-auth {
@@ -1921,6 +1955,18 @@ body.cursor-active #cursor-halo {
   .profile-avatar-wrapper {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .profile-input-row {
+    flex-wrap: wrap;
+  }
+
+  .home-page .page-header {
+    padding: 0.6rem 0 1rem;
+  }
+
+  .announcement-banner {
+    padding: 0.85rem 1rem;
   }
 }
 
@@ -2120,6 +2166,11 @@ body.cursor-active #cursor-halo {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.6rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .announcement-text {
+    font-size: 0.88rem;
   }
 
   .announcement-btn {
