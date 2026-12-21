@@ -38,22 +38,21 @@
 <header class="site-header">
   <div class="header-inner">
     <a href="#/" class="logo" id="logo-home">
-      <span class="logo">
-  <img src="/icon.png" alt="Logo" style="width: 2em; height: 2em; vertical-align: middle;" />
-</span>
+      <img src="/icon.png" alt="Logo" class="logo-img" />
       <span class="logo-text">Multi<em>DB</em></span>
     </a>
     <div class="search-bar" id="search-wrapper">
       <span class="search-icon">🔍</span>
       <input type="text" id="search-input" placeholder="Rechercher un mod, un auteur…" autocomplete="off">
     </div>
-    <div class="theme-switcher" id="theme-switcher" role="group" aria-label="Thème du site">
-      <button type="button" class="theme-btn" data-theme-choice="dark" aria-label="Sombre" title="Sombre" aria-pressed="true">☾</button>
-      <button type="button" class="theme-btn" data-theme-choice="light" aria-label="Clair" title="Clair" aria-pressed="false">☀</button>
-      <button type="button" class="theme-btn" data-theme-choice="material" aria-label="Material 3 Expressive" title="Material 3 Expressive" aria-pressed="false">✦</button>
-    </div>
-    <div class="lang-switcher" id="lang-switcher" aria-label="Language / Langue"></div>
-    <div id="deblock-auth-widget" class="deblock-auth-widget">
+    <div class="header-actions">
+      <div class="theme-switcher" id="theme-switcher" role="group" aria-label="Thème du site">
+        <button type="button" class="theme-btn" data-theme-choice="dark" aria-label="Sombre" title="Sombre" aria-pressed="true">☾</button>
+        <button type="button" class="theme-btn" data-theme-choice="light" aria-label="Clair" title="Clair" aria-pressed="false">☀</button>
+        <button type="button" class="theme-btn" data-theme-choice="material" aria-label="Material 3 Expressive" title="Material 3 Expressive" aria-pressed="false">✦</button>
+      </div>
+      <div class="lang-switcher" id="lang-switcher" aria-label="Language / Langue"></div>
+      <div id="deblock-auth-widget" class="deblock-auth-widget">
       <button id="deblock-login-btn" class="btn btn-deblock-auth" aria-label="Se connecter avec Deblock">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
@@ -66,6 +65,7 @@
         <a href="#/profil" class="deblock-profile-link" aria-label="Profil">
           <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true"><path d="M9.6,3.32a3.86,3.86,0,1,0,3.86,3.85A3.85,3.85,0,0,0,9.6,3.32M16.35,11a.26.26,0,0,0-.25.21l-.18,1.27a4.63,4.63,0,0,0-.82.45l-1.2-.48a.3.3,0,0,0-.3.13l-1,1.66a.24.24,0,0,0,.06.31l1,.79a3.94,3.94,0,0,0,0,1l-1,.79a.23.23,0,0,0-.06.3l1,1.67c.06.13.19.13.3.13l1.2-.49a3.85,3.85,0,0,0,.82.46l.18,1.27a.24.24,0,0,0,.25.2h1.93a.24.24,0,0,0,.23-.2l.18-1.27a5,5,0,0,0,.81-.46l1.19.49c.12,0,.25,0,.32-.13l1-1.67a.23.23,0,0,0-.06-.3l-1-.79a4,4,0,0,0,0-.49,2.67,2.67,0,0,0,0-.48l1-.79a.25.25,0,0,0,.06-.31l-1-1.66c-.06-.13-.19-.13-.31-.13L19.5,13a4.07,4.07,0,0,0-.82-.45l-.18-1.27a.23.23,0,0,0-.22-.21H16.46M9.71,13C5.45,13,2,14.7,2,16.83v1.92h9.33a6.65,6.65,0,0,1,0-5.69A13.56,13.56,0,0,0,9.71,13m7.6,1.43a1.45,1.45,0,1,1,0,2.89,1.45,1.45,0,0,1,0-2.89Z"/></svg>
         </a>
+        </div>
       </div>
     </div>
   </div>
@@ -105,8 +105,6 @@
       <button type="button" class="btn-post-mod" id="post-mod-btn">Poster un mod</button>
       <a href="tuto.html" class="btn-tuto" id="tuto-btn">📖 Tutoriel</a>
     </div>
-
-    <div class="tag-filters" id="tag-filters" role="group" hidden></div>
 
     <div class="active-filters" id="active-filters" hidden></div>
 

@@ -334,4 +334,27 @@
     applyTranslations();
     document.dispatchEvent(new CustomEvent('langchange', { detail: { lang: currentLang } }));
   });
+
+  /* ── Barre du haut : ombre et mode compact au défilement ── */
+
+  function initHeaderScroll() {
+    var header = document.querySelector('.site-header');
+    if (!header) return;
+    var lastY = window.scrollY || 0;
+    function update() {
+      var y = window.scrollY || 0;
+      header.classList.toggle('scrolled', y > 8);
+      if (header.classList.contains('lang-menu-open')) {
+        lastY = y;
+        return;
+      }
+      if (y > lastY + 4 && y > 120) header.classList.add('compact');
+      else if (y < lastY - 4 || y < 80) header.classList.remove('compact');
+      lastY = y;
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+
+  initHeaderScroll();
 })();

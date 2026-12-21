@@ -464,8 +464,6 @@
   var authorContent = document.getElementById('author-profile-content');
   var filterButtons = document.querySelectorAll('.filter-btn');
   var activeFiltersEl = document.getElementById('active-filters');
-  var tagFiltersEl = document.getElementById('tag-filters');
-  var currentTags = [];
   var currentAuthor = '';
   var lastListQuery = '';
   var galleryImages = [];
@@ -545,8 +543,8 @@
   }
 
   function tagChipHtml(tag, extraClass) {
-    return '<button type="button" class="tag-chip' + (extraClass ? ' ' + extraClass : '') +
-      '" data-tag="' + escapeHtml(tag) + '">' + escapeHtml(tagLabel(tag)) + '</button>';
+    return '<span class="tag-chip' + (extraClass ? ' ' + extraClass : '') +
+      '">' + escapeHtml(tagLabel(tag)) + '</span>';
   }
 
   function getModImages(mod) {
@@ -741,7 +739,6 @@
     searchInput.value = params.get('q') || '';
     var cat = params.get('cat') || 'all';
     currentFilter = VALID_FILTERS.indexOf(cat) === -1 ? 'all' : cat;
-    currentTags = String(params.get('tag') || '').split(',').map(function (s) { return s.trim(); }).filter(function (s, i, arr) { return s && arr.indexOf(s) === i; });
     currentAuthor = params.get('author') || '';
     var sortSelect = document.getElementById('sort-select');
     var sort = params.get('sort') || '';
@@ -757,7 +754,6 @@
     var q = (searchInput.value || '').trim();
     if (q) params.set('q', q);
     if (currentFilter && currentFilter !== 'all') params.set('cat', currentFilter);
-    if (currentTags.length) params.set('tag', currentTags.join(','));
     if (currentAuthor) params.set('author', currentAuthor);
     if (currentSort && currentSort !== 'downloads-desc') params.set('sort', currentSort);
     var s = params.toString();
@@ -785,64 +781,9 @@
     }
   }
 
-  function setTagFilter(tag) {
-    currentTags = tag ? [tag] : [];
-    currentAuthor = '';
-    currentFilter = 'all';
-    setFilterButtonsActive();
-    goToListWithFilters();
-  }
-
-  function toggleTagFilter(tag) {
-    if (!tag) return;
-    var idx = currentTags.indexOf(tag);
-    if (idx === -1) currentTags.push(tag); else currentTags.splice(idx, 1);
-    renderList(searchInput.value);
-    syncListUrl();
-  }
-
-  // Barre de tags sur l'accueil : plusieurs tags peuvent être actifs à la fois.
-  function renderTagFilters() {
-    if (!tagFiltersEl) return;
-    if (!mods.length) {
-      tagFiltersEl.hidden = true;
-      tagFiltersEl.innerHTML = '';
-      return;
-    }
-    var seen = {};
-    var available = [];
-    Object.keys(KNOWN_TAGS).forEach(function (tag) {
-      var exists = mods.some(function (m) { return getModTags(m).indexOf(tag) !== -1; });
-      if (exists) { seen[tag] = true; available.push(tag); }
-    });
-    mods.forEach(function (m) {
-      getModTags(m).forEach(function (tag) {
-        if (!seen[tag]) { seen[tag] = true; available.push(tag); }
-      });
-    });
-    if (!available.length) {
-      tagFiltersEl.hidden = true;
-      tagFiltersEl.innerHTML = '';
-      return;
-    }
-    tagFiltersEl.hidden = false;
-    tagFiltersEl.setAttribute('aria-label', t('tags-filter-label'));
-    tagFiltersEl.innerHTML =
-      '<span class="tag-filters-label">' + escapeHtml(t('tags-filter-label')) + '</span>' +
-      available.map(function (tag) {
-        var active = currentTags.indexOf(tag) !== -1;
-        return '<button type="button" class="tag-filter-btn' + (active ? ' active' : '') + '" data-filter-tag="' + escapeHtml(tag) +
-          '" aria-pressed="' + (active ? 'true' : 'false') + '">' + escapeHtml(tagLabel(tag)) + '</button>';
-      }).join('');
-  }
-
   function renderActiveFilters() {
     if (!activeFiltersEl) return;
     var html = '';
-    currentTags.forEach(function (tag) {
-      html += '<span class="active-filter-chip"><span>' + escapeHtml(t('tag-label')) + ' : ' + escapeHtml(tagLabel(tag)) + '</span>' +
-        '<button type="button" class="active-filter-remove" data-remove-filter="tag" data-remove-tag="' + escapeHtml(tag) + '" aria-label="' + escapeHtml(t('filter-remove')) + '">✕</button></span>';
-    });
     if (currentAuthor) {
       html += '<span class="active-filter-chip"><span>' + escapeHtml(t('author-filter-label')) + ' : ' + escapeHtml(currentAuthor) + '</span>' +
         '<button type="button" class="active-filter-remove" data-remove-filter="author" aria-label="' + escapeHtml(t('filter-remove')) + '">✕</button></span>';
@@ -872,6 +813,7 @@
       '</span>' +
       (isNew(mod) ? '<span class="mod-card-new-badge">' + t('new-badge') + '</span>' : '') +
       (isDownloaded(mod.id) ? '<span class="mod-card-downloaded-badge">' + escapeHtml(t('downloaded-badge')) + '</span>' : '') +
+      (isFavorite(mod.id) ? '<span class="mod-card-fav" role="img" title="' + escapeHtml(t('favorites-remove')) + '" aria-label="' + escapeHtml(t('favorites-remove')) + '">♥</span>' : '') +
       '</span>' +
       '<button type="button" class="mod-card-author author-link" data-author="' +
       escapeHtml(mod.author) +
@@ -910,15 +852,13 @@
 
       var matchesFilter = currentFilter === 'all' ||
         (currentFilter === 'favorites' ? isFavorite(mod.id) : mod.category === currentFilter);
-      var matchesTag = currentTags.every(function (t) { return tags.indexOf(t) !== -1; });
       var matchesAuthor = !currentAuthor ||
         (mod.author || '').toLowerCase() === currentAuthor.toLowerCase();
 
-      return matchesQuery && matchesFilter && matchesTag && matchesAuthor;
+      return matchesQuery && matchesFilter && matchesAuthor;
     });
 
     renderActiveFilters();
-    renderTagFilters();
 
     if (mods.length === 0 && !loadError) {
       modsListEl.innerHTML =
@@ -938,7 +878,7 @@
     modsCountEl.textContent = filtered.length + ' ' + countText;
 
     if (filtered.length === 0) {
-      var emptyText = (currentFilter === 'favorites' && !q && !currentTags.length && !currentAuthor)
+      var emptyText = (currentFilter === 'favorites' && !q && !currentAuthor)
         ? t('favorites-empty')
         : t('no-results');
       modsListEl.innerHTML =
@@ -974,7 +914,7 @@
         if (d !== 0) return d;
         return String(a.mod.name).localeCompare(String(b.mod.name), localeTag());
       })
-      .slice(0, 4);
+      .slice(0, 2);
 
     if (!scored.length) {
       container.innerHTML = '';
@@ -2561,23 +2501,9 @@
     activeFiltersEl.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-remove-filter]');
       if (!btn) return;
-      var which = btn.getAttribute('data-remove-filter');
-      if (which === 'tag') {
-        var removeTag = btn.getAttribute('data-remove-tag');
-        if (removeTag) currentTags = currentTags.filter(function (tg) { return tg !== removeTag; });
-        else currentTags = [];
-      }
-      if (which === 'author') currentAuthor = '';
+      if (btn.getAttribute('data-remove-filter') === 'author') currentAuthor = '';
       renderList(searchInput.value);
       syncListUrl();
-    });
-  }
-
-  if (tagFiltersEl) {
-    tagFiltersEl.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-filter-tag]');
-      if (!btn) return;
-      toggleTagFilter(btn.getAttribute('data-filter-tag'));
     });
   }
 
@@ -2814,9 +2740,6 @@
 
     var authorBtn = e.target.closest('.author-link');
     if (authorBtn) { navigateToAuthor(authorBtn.getAttribute('data-author')); return; }
-
-    var tagBtn = e.target.closest('.tag-chip');
-    if (tagBtn) { setTagFilter(tagBtn.getAttribute('data-tag')); return; }
 
     var thumb = e.target.closest('.mod-gallery-thumb');
     if (thumb) { setGalleryImage(parseInt(thumb.getAttribute('data-gallery-thumb'), 10) || 0); return; }
@@ -3127,11 +3050,6 @@
 
   setTimeout(showSurveyPopup, 1500);
 
-  // ========== OMBRE DU HEADER AU SCROLL ==========
+  // ========== OMBRE ET MODE COMPACT DU HEADER (via i18n.js) ==========
   var siteHeader = document.querySelector('.site-header');
-  if (siteHeader) {
-    window.addEventListener('scroll', function () {
-      siteHeader.classList.toggle('scrolled', window.scrollY > 8);
-    }, { passive: true });
-  }
 })();
