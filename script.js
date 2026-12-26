@@ -742,10 +742,12 @@
     currentAuthor = params.get('author') || '';
     var sortSelect = document.getElementById('sort-select');
     var sort = params.get('sort') || '';
-    if (sort && sortSelect) {
-      var exists = Array.prototype.some.call(sortSelect.options, function (opt) { return opt.value === sort; });
-      if (exists) { currentSort = sort; sortSelect.value = sort; }
-    }
+    var validSort = !!(sort && sortSelect && Array.prototype.some.call(sortSelect.options, function (opt) { return opt.value === sort; }));
+    // Sans paramètre `sort` (ou avec une valeur invalide), on revient au tri
+    // par défaut : sinon un ancien tri resterait appliqué à la liste et serait
+    // réécrit dans l'URL au retour navigateur.
+    currentSort = validSort ? sort : 'downloads-desc';
+    if (sortSelect) sortSelect.value = currentSort;
     setFilterButtonsActive();
   }
 
@@ -1107,7 +1109,7 @@
 
   function navigateToAuthor(author) {
     if (!author) return;
-    var search = modIdFromPath() ? '' : (window.location.search || '');
+    var search = modIdFromPath() ? lastListQuery : (window.location.search || '');
     var hash = '#/auteur/' + encodeURIComponent(author);
     try { history.pushState({}, '', '/' + search + hash); } catch (e) { window.location.hash = hash; }
     route();
@@ -1158,7 +1160,10 @@
 
   function navigateHome() {
     if (modIdFromPath() || authorFromHash()) {
-      try { history.pushState({}, '', '/' + lastListQuery); } catch (e) { /* ignore */ }
+      // Depuis une page mod, la query de la liste n'est plus dans l'URL ;
+      // depuis une page auteur, elle y est encore. On garde l'état le plus récent.
+      var query = modIdFromPath() ? lastListQuery : (window.location.search || lastListQuery);
+      try { history.pushState({}, '', '/' + query); } catch (e) { /* ignore */ }
       route();
     } else if ((window.location.hash || '') !== '#/') {
       window.location.hash = '#/';
@@ -1193,6 +1198,12 @@
     if (pathId) {
       try { history.replaceState({}, '', '/' + hash); } catch (e) { /* ignore */ }
     }
+
+    // Hors page mod, l'URL est la source de vérité pour la recherche, les
+    // filtres et le tri (liste, auteur, compte, profil) : on la réapplique
+    // pour que rechargement et retour/avance navigateur restent cohérents.
+    applyListParams(window.location.search);
+    lastListQuery = buildListQuery();
 
     var authorName = authorFromHash();
     if (authorName) {
