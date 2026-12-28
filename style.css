@@ -395,15 +395,15 @@ body.cursor-active #cursor-halo {
 /* ── Barre de recherche ── */
 
 .search-bar {
-  flex: 1;
-  max-width: 320px;
+  flex: 1 1 320px;
+  max-width: 560px;
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.4rem 0.8rem;
+  border-radius: 12px;
+  padding: 0.28rem 0.3rem 0.28rem 0.8rem;
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
@@ -419,7 +419,7 @@ body.cursor-active #cursor-halo {
 }
 
 .search-bar input {
-  flex: 1;
+  flex: 1 1 110px;
   border: none;
   outline: none;
   background: none;
@@ -427,6 +427,7 @@ body.cursor-active #cursor-halo {
   font-family: var(--font);
   font-size: 0.82rem;
   min-width: 0;
+  padding: 0.28rem 0;
 }
 
 .search-bar input::placeholder {
@@ -479,15 +480,20 @@ body.cursor-active #cursor-halo {
 .sort-control {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  margin-left: 0.4rem;
-  padding-left: 0.7rem;
-  border-left: 1px solid var(--border);
+  gap: 0.4rem;
+  flex-shrink: 0;
+  max-width: 62%;
+  min-width: 0;
+  margin-left: 0;
+  padding: 0.1rem 0.15rem 0.1rem 0.55rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
 }
 
 .sort-label {
   color: var(--text-dim);
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -495,28 +501,28 @@ body.cursor-active #cursor-halo {
 .sort-select {
   appearance: none;
   -webkit-appearance: none;
-  padding: 0.45rem 2.1rem 0.45rem 0.9rem;
-  border: 1px solid var(--border);
+  padding: 0.3rem 1.5rem 0.3rem 0.5rem;
+  border: none;
   border-radius: 999px;
-  background: var(--bg-card);
+  background: transparent;
   background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23949494' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 0.8rem;
+  background-position: right 0.5rem center;
+  background-size: 0.72rem;
   color: var(--text);
   font-family: var(--font);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 500;
   cursor: pointer;
   outline: none;
   min-width: 0;
   max-width: 100%;
   text-overflow: ellipsis;
-  transition: border-color var(--transition), color var(--transition);
+  transition: background-color var(--transition), color var(--transition);
 }
 
 .sort-select:hover {
-  border-color: var(--border-strong);
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
 .sort-select:focus-visible {
@@ -1921,15 +1927,16 @@ body.cursor-active #cursor-halo {
   }
 
   .sort-control {
-    margin-left: 0;
-    padding-left: 0;
-    border-left: none;
-    width: 100%;
+    max-width: 58%;
+    padding-left: 0.3rem;
+  }
+
+  .sort-label {
+    display: none;
   }
 
   .sort-select {
-    flex: 1;
-    width: 0;
+    min-width: 0;
   }
 }
 
@@ -3199,8 +3206,8 @@ html[data-theme="material"] .logo img {
 html[data-theme="material"] .search-bar {
   background: var(--m-surface-2);
   border: none;
-  border-radius: 28px;
-  padding: 0.7rem 1.1rem;
+  border-radius: 16px;
+  padding: 0.28rem 0.3rem 0.28rem 0.9rem;
 }
 
 html[data-theme="material"] .search-bar:focus-within {
@@ -3386,7 +3393,8 @@ html[data-theme="material"] .filter-btn.active {
 }
 
 html[data-theme="material"] .sort-control {
-  border-left-color: var(--m-outline-var);
+  background: var(--m-surface-1);
+  border: none;
 }
 
 html[data-theme="material"] .sort-label {
@@ -3394,12 +3402,12 @@ html[data-theme="material"] .sort-label {
 }
 
 html[data-theme="material"] .sort-select {
-  background-color: var(--m-surface-2);
+  background-color: transparent;
   border: none;
   border-radius: 999px;
   color: var(--m-on-surface);
-  padding-top: 0.55rem;
-  padding-bottom: 0.55rem;
+  padding-top: 0.38rem;
+  padding-bottom: 0.38rem;
 }
 
 html[data-theme="material"] .sort-select:hover {

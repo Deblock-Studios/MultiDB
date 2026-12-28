@@ -131,7 +131,7 @@
   "survey-text": "MultiDB에 대한 의견을 듣고 싶습니다. 1분도 안 걸리는 설문을 만들었습니다! 참여해 주시는 모든 분께 감사드립니다. MultiDB 개발에 도움이 됩니다.",
   "survey-btn": "🤝 의견 남기기",
   "survey-skip": "나중에",
-  "announcement-text": "다른 사이트 <strong>MultiCraft Info</strong>에 7000개 이상의 서버가 등록되어 있습니다!",
+  "announcement-text": "다른 사이트 <strong>MultiCraft Info</strong>에 8000개 이상의 서버가 등록되어 있습니다!",
   "announcement-btn": "바로가기 →",
   "account-consent": "<a href=\"legal.html#privacy-title\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">개인정보 처리방침</a>과 <a href=\"legal.html\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--green);\">이용약관</a>에 동의합니다.",
   "account-err-fill": "모든 항목을 입력하세요.",

@@ -44,6 +44,17 @@
     <div class="search-bar" id="search-wrapper">
       <span class="search-icon">🔍</span>
       <input type="text" id="search-input" placeholder="Rechercher un mod, un auteur…" autocomplete="off">
+      <div class="sort-control">
+        <label for="sort-select" class="sort-label" id="sort-label">Trier :</label>
+        <select id="sort-select" class="sort-select">
+          <option value="downloads-desc" data-value="downloads-desc">Du plus téléchargé au moins téléchargé</option>
+          <option value="downloads-asc" data-value="downloads-asc">Du moins téléchargé au plus téléchargé</option>
+          <option value="name-asc" data-value="name-asc">Ordre alphabétique</option>
+          <option value="name-desc" data-value="name-desc">Ordre alphabétique inversé</option>
+          <option value="rating-desc" data-value="rating-desc">Mieux notés</option>
+          <option value="rating-asc" data-value="rating-asc">Moins bien notés</option>
+        </select>
+      </div>
     </div>
     <div class="header-actions">
       <div class="theme-switcher" id="theme-switcher" role="group" aria-label="Thème du site">
@@ -81,7 +92,7 @@
 
     <div class="announcement-banner">
       <span class="announcement-icon">🌐</span>
-      <span class="announcement-text" id="announcement-text">+7000 serveurs répertoriés sur notre autre site, <strong>MultiCraft Info</strong> !</span>
+      <span class="announcement-text" id="announcement-text">+8000 serveurs répertoriés sur notre autre site, <strong>MultiCraft Info</strong> !</span>
       <a href="https://multicraft-info.netlify.app" target="_blank" rel="noopener noreferrer" class="announcement-btn" id="announcement-btn">Accéder →</a>
     </div>
 
@@ -91,17 +102,6 @@
       <button type="button" class="filter-btn" data-category="texture">Packs de textures</button>
       <button type="button" class="filter-btn" data-category="game">Jeux</button>
       <button type="button" class="filter-btn" data-category="favorites">♥ Favoris</button>
-      <div class="sort-control">
-        <label for="sort-select" class="sort-label" id="sort-label">Trier :</label>
-        <select id="sort-select" class="sort-select">
-          <option value="downloads-desc" data-value="downloads-desc">Du plus téléchargé au moins téléchargé</option>
-          <option value="downloads-asc" data-value="downloads-asc">Du moins téléchargé au plus téléchargé</option>
-          <option value="name-asc" data-value="name-asc">Ordre alphabétique</option>
-          <option value="name-desc" data-value="name-desc">Ordre alphabétique inversé</option>
-          <option value="rating-desc" data-value="rating-desc">Mieux notés</option>
-          <option value="rating-asc" data-value="rating-asc">Moins bien notés</option>
-        </select>
-      </div>
       <button type="button" class="btn-post-mod" id="post-mod-btn">Poster un mod</button>
       <a href="tuto.html" class="btn-tuto" id="tuto-btn">📖 Tutoriel</a>
     </div>

@@ -52,7 +52,7 @@
       'survey-text': "Nous aimerions connaitre votre avis sur MultiDB. Nous avons créé un sondage : il ne dure pas plus d'une minute à remplir ! Un grand merci à ceux qui le feront, vous aidez le développement de MultiDB.",
       'survey-btn': '🤝 Donner mon avis',
       'survey-skip': 'Plus tard',
-      'announcement-text': '+7000 serveurs répertoriés sur notre autre site, <strong>MultiCraft Info</strong> !',
+      'announcement-text': '+8000 serveurs répertoriés sur notre autre site, <strong>MultiCraft Info</strong> !',
       'announcement-btn': 'Accéder →',
       // Compte Deblock
       'account-login': 'Connexion',
@@ -258,7 +258,7 @@
       'survey-text': 'We would love to know your opinion on MultiDB. We created a survey: it takes no more than a minute to fill out! Many thanks to those who will do it, you help develop MultiDB.',
       'survey-btn': '🤝 Give my opinion',
       'survey-skip': 'Later',
-      'announcement-text': '+7000 servers listed on our other site, <strong>MultiCraft Info</strong>!',
+      'announcement-text': '+8000 servers listed on our other site, <strong>MultiCraft Info</strong>!',
       'announcement-btn': 'Visit →',
       // Deblock account
       'account-login': 'Log in',
