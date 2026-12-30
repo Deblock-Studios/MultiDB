@@ -470,7 +470,7 @@
       // Un compte banni ne doit pas rester connecté
       var ban = await enforceUserBan(result.data && result.data.user ? result.data.user : null);
       if (ban) {
-        var err = new Error('🚫 Compte banni : ' + (ban.reason || 'raison non communiquée'));
+        var err = new Error('Compte banni : ' + (ban.reason || 'raison non communiquée'));
         err.code = 'banned';
         err.ban = ban;
         throw err;
@@ -496,7 +496,7 @@
       // testé, donc la table reste inaccessible avec la clé anon.
       var bannedReason = await fetchEmailBan(email);
       if (bannedReason) {
-        var banErr = new Error('🚫 Inscription refusée : cet email est banni (' + bannedReason + ')');
+        var banErr = new Error('Inscription refusée : cet email est banni (' + bannedReason + ')');
         banErr.code = 'banned';
         throw banErr;
       }

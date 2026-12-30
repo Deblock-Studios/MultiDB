@@ -59,7 +59,7 @@
       <span class="logo-text">Multi<em>DB</em></span>
     </a>
     <div class="header-actions">
-      <a href="index.html" class="btn btn-ghost btn-header" data-i18n="annex-back">← Accueil</a>
+      <a href="index.html" class="btn btn-ghost btn-header"><span class="icon" data-icon="arrow-left" aria-hidden="true"></span><span data-i18n="annex-back">Accueil</span></a>
       <div class="lang-switcher" id="lang-switcher" aria-label="Language / Langue"></div>
     </div>
   </div>
@@ -103,16 +103,17 @@
   </a>
 </footer>
 
+<script src="js/icons.js"></script>
 <script src="i18n.js"></script>
   <!-- 100% privacy-first analytics -->
 <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
 
 <div class="survey-overlay" id="survey-overlay">
   <div class="survey-modal">
-    <button type="button" class="survey-close" id="survey-close" aria-label="Fermer" data-i18n-aria-label="annex-close">✕</button>
+    <button type="button" class="survey-close" id="survey-close" aria-label="Fermer" data-i18n-aria-label="annex-close"><span class="icon" data-icon="x" aria-hidden="true"></span></button>
     <p id="survey-text" data-i18n="survey-text">Nous aimerions connaitre votre avis sur MultiDB. Nous avons créé un sondage : il ne dure pas plus d'une minute à remplir ! Un grand merci à ceux qui le feront, vous aidez le développement de MultiDB.</p>
     <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 1.25rem;">
-      <a href="https://framaforms.org/multidb-1785415778" class="survey-btn" id="survey-link" target="_blank" rel="noopener noreferrer" data-i18n="survey-btn">🤝 Donner mon avis</a>
+      <a href="https://framaforms.org/multidb-1785415778" class="survey-btn" id="survey-link" target="_blank" rel="noopener noreferrer"><span class="icon" data-icon="handshake" aria-hidden="true"></span><span data-i18n="survey-btn">Donner mon avis</span></a>
       <button type="button" class="survey-skip" id="survey-skip" data-i18n="survey-skip">Plus tard</button>
     </div>
   </div>

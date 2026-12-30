@@ -31,7 +31,7 @@
       'mod-found-plural': 'mods trouvés',
       'no-results': 'Aucun élément ne correspond à ta recherche.',
       'new-badge': 'Nouveau !',
-      'back-button': '← Retour à la liste',
+      'back-button': 'Retour à la liste',
       'mod-not-found': 'Ce mod n\'existe pas ou plus.',
       'author-label': 'Par',
       'discord-button': 'Discord',
@@ -48,12 +48,12 @@
       'post-mod-title': 'Poster un mod',
       'post-mod-text': 'Pour poster un mod, envoie un message sur Discord à <strong>.lucas76.</strong> ou un mail à <a href="mailto:deblock-studios@proton.me">deblock-studios@proton.me</a>.',
       'post-mod-close': 'Fermer',
-      'tuto-button': '📖 Tutoriel',
+      'tuto-button': 'Tutoriel',
       'survey-text': "Nous aimerions connaitre votre avis sur MultiDB. Nous avons créé un sondage : il ne dure pas plus d'une minute à remplir ! Un grand merci à ceux qui le feront, vous aidez le développement de MultiDB.",
-      'survey-btn': '🤝 Donner mon avis',
+      'survey-btn': 'Donner mon avis',
       'survey-skip': 'Plus tard',
       'announcement-text': '+8000 serveurs répertoriés sur notre autre site, <strong>MultiCraft Info</strong> !',
-      'announcement-btn': 'Accéder →',
+      'announcement-btn': 'Accéder',
       // Compte Deblock
       'account-login': 'Connexion',
       'account-hero-title': 'COMPTE DEBLOCK',
@@ -75,7 +75,7 @@
       'account-has-account': 'Déjà un compte ?',
       'account-forgot-title': 'Mot de passe oublié',
       'account-send-reset': 'Envoyer le lien de réinitialisation',
-      'account-back-login': '← Retour à la connexion',
+      'account-back-login': 'Retour à la connexion',
       'account-loading': 'Chargement…',
       'account-err-fill': 'Veuillez remplir tous les champs.',
       'account-err-password-short': 'Le mot de passe doit contenir au moins 6 caractères.',
@@ -83,9 +83,9 @@
       'account-err-consent': 'Veuillez accepter la politique de confidentialité et les conditions d\'utilisation.',
       'account-err-login': 'Erreur de connexion',
       'account-err-signup': 'Erreur lors de l\'inscription',
-      'account-signup-success': '✅ Compte créé ! Vérifiez votre email pour confirmer votre inscription.',
+      'account-signup-success': 'Compte créé ! Vérifiez votre email pour confirmer votre inscription.',
       'account-err-email': 'Veuillez entrer votre email.',
-      'account-reset-sent': '✅ Lien de réinitialisation envoyé par email',
+      'account-reset-sent': 'Lien de réinitialisation envoyé par email',
       'account-err-send': 'Erreur lors de l\'envoi',
       // Profil
       'profile-title': 'Mon Profil',
@@ -108,16 +108,16 @@
       'profile-delete-btn': 'Supprimer mon compte',
       'profile-delete-cancel': 'Annuler',
       'profile-delete-confirm-btn': 'Oui, supprimer',
-      'profile-avatar-too-big': '❌ Image trop lourde (max 2 Mo).',
-      'profile-avatar-saved': '✓ Photo de profil mise à jour !',
-      'profile-avatar-removed': '✓ Photo supprimée.',
+      'profile-avatar-too-big': 'Image trop lourde (max 2 Mo).',
+      'profile-avatar-saved': 'Photo de profil mise à jour !',
+      'profile-avatar-removed': 'Photo supprimée.',
       'profile-pseudo-empty': 'Le pseudo ne peut pas être vide.',
       'profile-email-empty': 'L\'email ne peut pas être vide.',
-      'profile-pseudo-changed': '✓ Pseudo mis à jour !',
-      'profile-email-changed': '✓ Email de confirmation envoyé.',
-      'profile-password-changed': '✓ Mot de passe changé !',
+      'profile-pseudo-changed': 'Pseudo mis à jour !',
+      'profile-email-changed': 'Email de confirmation envoyé.',
+      'profile-password-changed': 'Mot de passe changé !',
       'profile-error': 'Erreur : ',
-      'profile-deleted': '✓ Compte supprimé.',
+      'profile-deleted': 'Compte supprimé.',
       'profile-login-required': 'Connectez-vous pour accéder à votre profil.',
       // Double authentification
       'mfa-title': 'Double authentification',
@@ -155,7 +155,7 @@
       'reviews-sort-asc': 'Notes les plus basses',
       'reviews-rating-label': 'Note :',
       'reviews-placeholder': 'Votre avis (facultatif)',
-      'reviews-success': '✅ Merci pour votre avis !',
+      'reviews-success': 'Merci pour votre avis !',
       'reviews-already-done': 'Vous avez déjà laissé un avis.',
       'reviews-already-left': 'Vous avez déjà laissé un avis pour ce mod.',
       'reviews-error': 'Erreur : ',
@@ -167,7 +167,7 @@
       'reviews-load-error': 'Impossible de charger les avis.',
       'review-submit-btn': 'Publier',
       // Favoris, tags, partage, galerie
-      'filter-favorites': '♥ Favoris',
+      'filter-favorites': 'Favoris',
       'favorites-add': 'Ajouter aux favoris',
       'favorites-remove': 'Retirer des favoris',
       'favorites-empty': "Aucun favori pour le moment. Clique sur le cœur d'un mod pour l'ajouter ici.",
@@ -175,14 +175,14 @@
       'tag-label': 'Tag',
       'author-filter-label': 'Auteur',
       'filter-remove': 'Retirer le filtre',
-      'share-button': '🔗 Partager',
+      'share-button': 'Partager',
       'share-title': 'Partager ce mod',
       'share-copy': 'Copier le lien',
       'share-copied': 'Lien copié !',
       'share-native': 'Partager…',
       'share-qr-unavailable': "Le QR code n'a pas pu être chargé.",
       'share-qr-label': 'QR code vers la page du mod',
-      'mod-tuto-button': "📖 Comment l'installer",
+      'mod-tuto-button': "Comment l'installer",
       'similar-title': 'Mods similaires',
       'gallery-prev': 'Image précédente',
       'gallery-next': 'Image suivante',
@@ -237,7 +237,7 @@
       'mod-found-plural': 'mods found',
       'no-results': 'No items match your search.',
       'new-badge': 'New!',
-      'back-button': '← Back to list',
+      'back-button': 'Back to list',
       'mod-not-found': 'This mod doesn\'t exist or has been removed.',
       'author-label': 'By',
       'discord-button': 'Discord',
@@ -254,12 +254,12 @@
       'post-mod-title': 'Post a mod',
       'post-mod-text': 'To post a mod, send a message on Discord to <strong>.lucas76.</strong> or an email to <a href="mailto:deblock-studios@proton.me">deblock-studios@proton.me</a>.',
       'post-mod-close': 'Close',
-      'tuto-button': '📖 Tutorial',
+      'tuto-button': 'Tutorial',
       'survey-text': 'We would love to know your opinion on MultiDB. We created a survey: it takes no more than a minute to fill out! Many thanks to those who will do it, you help develop MultiDB.',
-      'survey-btn': '🤝 Give my opinion',
+      'survey-btn': 'Give my opinion',
       'survey-skip': 'Later',
       'announcement-text': '+8000 servers listed on our other site, <strong>MultiCraft Info</strong>!',
-      'announcement-btn': 'Visit →',
+      'announcement-btn': 'Visit',
       // Deblock account
       'account-login': 'Log in',
       'account-hero-title': 'DEBLOCK ACCOUNT',
@@ -281,7 +281,7 @@
       'account-has-account': 'Already have an account?',
       'account-forgot-title': 'Forgot password',
       'account-send-reset': 'Send the reset link',
-      'account-back-login': '← Back to login',
+      'account-back-login': 'Back to login',
       'account-loading': 'Loading…',
       'account-err-fill': 'Please fill in all fields.',
       'account-err-password-short': 'The password must be at least 6 characters long.',
@@ -289,9 +289,9 @@
       'account-err-consent': 'Please accept the privacy policy and the terms of use.',
       'account-err-login': 'Login error',
       'account-err-signup': 'Signup error',
-      'account-signup-success': '✅ Account created! Check your email to confirm your registration.',
+      'account-signup-success': 'Account created! Check your email to confirm your registration.',
       'account-err-email': 'Please enter your email.',
-      'account-reset-sent': '✅ Reset link sent by email',
+      'account-reset-sent': 'Reset link sent by email',
       'account-err-send': 'Error while sending',
       // Profile
       'profile-title': 'My Profile',
@@ -314,16 +314,16 @@
       'profile-delete-btn': 'Delete my account',
       'profile-delete-cancel': 'Cancel',
       'profile-delete-confirm-btn': 'Yes, delete',
-      'profile-avatar-too-big': '❌ Image too large (max 2 MB).',
-      'profile-avatar-saved': '✓ Profile picture updated!',
-      'profile-avatar-removed': '✓ Picture removed.',
+      'profile-avatar-too-big': 'Image too large (max 2 MB).',
+      'profile-avatar-saved': 'Profile picture updated!',
+      'profile-avatar-removed': 'Picture removed.',
       'profile-pseudo-empty': 'The username cannot be empty.',
       'profile-email-empty': 'The email cannot be empty.',
-      'profile-pseudo-changed': '✓ Username updated!',
-      'profile-email-changed': '✓ Confirmation email sent.',
-      'profile-password-changed': '✓ Password changed!',
+      'profile-pseudo-changed': 'Username updated!',
+      'profile-email-changed': 'Confirmation email sent.',
+      'profile-password-changed': 'Password changed!',
       'profile-error': 'Error: ',
-      'profile-deleted': '✓ Account deleted.',
+      'profile-deleted': 'Account deleted.',
       'profile-login-required': 'Log in to access your profile.',
       // Two-step verification
       'mfa-title': 'Two-step verification',
@@ -361,7 +361,7 @@
       'reviews-sort-asc': 'Lowest rated',
       'reviews-rating-label': 'Rating:',
       'reviews-placeholder': 'Your review (optional)',
-      'reviews-success': '✅ Thanks for your review!',
+      'reviews-success': 'Thanks for your review!',
       'reviews-already-done': 'You have already left a review.',
       'reviews-already-left': 'You have already reviewed this mod.',
       'reviews-error': 'Error: ',
@@ -373,7 +373,7 @@
       'reviews-load-error': 'Unable to load reviews.',
       'review-submit-btn': 'Publish',
       // Favorites, tags, share, gallery
-      'filter-favorites': '♥ Favorites',
+      'filter-favorites': 'Favorites',
       'favorites-add': 'Add to favorites',
       'favorites-remove': 'Remove from favorites',
       'favorites-empty': 'No favorites yet. Click the heart on a mod to add it here.',
@@ -381,14 +381,14 @@
       'tag-label': 'Tag',
       'author-filter-label': 'Author',
       'filter-remove': 'Remove filter',
-      'share-button': '🔗 Share',
+      'share-button': 'Share',
       'share-title': 'Share this mod',
       'share-copy': 'Copy link',
       'share-copied': 'Link copied!',
       'share-native': 'Share…',
       'share-qr-unavailable': 'The QR code could not be loaded.',
       'share-qr-label': 'QR code for the mod page',
-      'mod-tuto-button': '📖 How to install',
+      'mod-tuto-button': 'How to install',
       'similar-title': 'Similar mods',
       'gallery-prev': 'Previous image',
       'gallery-next': 'Next image',
@@ -572,7 +572,7 @@
       else if (category === 'mod') btn.textContent = t('filter-mods');
       else if (category === 'texture') btn.textContent = t('filter-textures');
       else if (category === 'game') btn.textContent = t('filter-games');
-      else if (category === 'favorites') btn.textContent = t('filter-favorites');
+      else if (category === 'favorites') btn.innerHTML = iconLabel('heart', t('filter-favorites'));
     });
     var sortLabelEl = document.getElementById('sort-label');
     if (sortLabelEl) sortLabelEl.textContent = t('sort-label');
@@ -584,26 +584,26 @@
         if (sortValue) opt.textContent = t('sort-' + sortValue);
       });
     }
-    document.getElementById('back-btn').textContent = t('back-button');
+    document.getElementById('back-btn').innerHTML = iconLabel('arrow-left', t('back-button'));
     var authorBackLabel = document.getElementById('author-back-btn');
-    if (authorBackLabel) authorBackLabel.textContent = t('back-button');
+    if (authorBackLabel) authorBackLabel.innerHTML = iconLabel('arrow-left', t('back-button'));
     document.getElementById('footer-text').textContent = t('footer-text');
     document.getElementById('post-mod-btn').textContent = t('post-mod-button');
     document.getElementById('post-mod-title').textContent = t('post-mod-title');
     document.getElementById('post-mod-text').innerHTML = t('post-mod-text');
     document.getElementById('post-mod-close').setAttribute('aria-label', t('post-mod-close'));
     var tutoBtn = document.getElementById('tuto-btn');
-    if (tutoBtn) tutoBtn.textContent = t('tuto-button');
+    if (tutoBtn) tutoBtn.innerHTML = iconLabel('book-open', t('tuto-button'));
     var surveyTextEl = document.getElementById('survey-text');
     if (surveyTextEl) surveyTextEl.textContent = t('survey-text');
     var surveyLinkEl = document.getElementById('survey-link');
-    if (surveyLinkEl) surveyLinkEl.textContent = t('survey-btn');
+    if (surveyLinkEl) surveyLinkEl.innerHTML = iconLabel('handshake', t('survey-btn'));
     var surveySkipEl = document.getElementById('survey-skip');
     if (surveySkipEl) surveySkipEl.textContent = t('survey-skip');
     var announcementTextEl = document.getElementById('announcement-text');
     if (announcementTextEl) announcementTextEl.innerHTML = t('announcement-text');
     var announcementBtnEl = document.getElementById('announcement-btn');
-    if (announcementBtnEl) announcementBtnEl.textContent = t('announcement-btn');
+    if (announcementBtnEl) announcementBtnEl.innerHTML = '<span>' + escapeHtml(t('announcement-btn')) + '</span>' + icon('arrow-right');
     var surveyCloseEl = document.getElementById('survey-close');
     if (surveyCloseEl) surveyCloseEl.setAttribute('aria-label', t('post-mod-close'));
     applyAccountTranslations();
@@ -617,6 +617,14 @@
     var div = document.createElement('div');
     div.textContent = str == null ? '' : String(str);
     return div.innerHTML;
+  }
+
+  function icon(name) {
+    return window.MDIcons ? window.MDIcons.svg(name) : '';
+  }
+
+  function iconLabel(name, text) {
+    return icon(name) + '<span>' + escapeHtml(text) + '</span>';
   }
 
   function excerpt(text, max) {
@@ -788,7 +796,7 @@
     var html = '';
     if (currentAuthor) {
       html += '<span class="active-filter-chip"><span>' + escapeHtml(t('author-filter-label')) + ' : ' + escapeHtml(currentAuthor) + '</span>' +
-        '<button type="button" class="active-filter-remove" data-remove-filter="author" aria-label="' + escapeHtml(t('filter-remove')) + '">✕</button></span>';
+        '<button type="button" class="active-filter-remove" data-remove-filter="author" aria-label="' + escapeHtml(t('filter-remove')) + '">' + icon('x') + '</button></span>';
     }
     activeFiltersEl.innerHTML = html;
     activeFiltersEl.hidden = !html;
@@ -814,8 +822,8 @@
       escapeHtml(mod.name) +
       '</span>' +
       (isNew(mod) ? '<span class="mod-card-new-badge">' + t('new-badge') + '</span>' : '') +
-      (isDownloaded(mod.id) ? '<span class="mod-card-downloaded-badge">' + escapeHtml(t('downloaded-badge')) + '</span>' : '') +
-      (isFavorite(mod.id) ? '<span class="mod-card-fav" role="img" title="' + escapeHtml(t('favorites-remove')) + '" aria-label="' + escapeHtml(t('favorites-remove')) + '">♥</span>' : '') +
+      (isDownloaded(mod.id) ? '<span class="mod-card-downloaded-badge">' + icon('check') + escapeHtml(t('downloaded-badge')) + '</span>' : '') +
+      (isFavorite(mod.id) ? '<span class="mod-card-fav" role="img" title="' + escapeHtml(t('favorites-remove')) + '" aria-label="' + escapeHtml(t('favorites-remove')) + '">' + icon('heart') + '</span>' : '') +
       '</span>' +
       '<button type="button" class="mod-card-author author-link" data-author="' +
       escapeHtml(mod.author) +
@@ -1009,7 +1017,7 @@
       '</span> ' +
       (dlCount === 1 ? t('downloads-label-singular') : t('downloads-label-plural')) +
       '</span>' +
-      '<span class="mod-detail-downloaded" id="mod-detail-downloaded"' + (isDownloaded(mod.id) ? '' : ' hidden') + '>✓ ' + escapeHtml(t('downloaded-badge')) + '</span>' +
+      '<span class="mod-detail-downloaded" id="mod-detail-downloaded"' + (isDownloaded(mod.id) ? '' : ' hidden') + '>' + icon('check') + '<span>' + escapeHtml(t('downloaded-badge')) + '</span></span>' +
       ratingHtml +
       discordHtml +
       '</div>' +
@@ -1030,9 +1038,9 @@
       '">' + t('download-button') + '</a>' +
       '<button type="button" class="btn btn-ghost fav-toggle-btn' + (fav ? ' active' : '') + '" id="fav-toggle-btn" data-fav-id="' + escapeHtml(mod.id) +
       '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + escapeHtml(favLabel) + '">' +
-      '<span class="fav-icon">♥</span> <span class="fav-toggle-label">' + escapeHtml(favLabel) + '</span></button>' +
-      '<button type="button" class="btn btn-ghost" id="share-btn" data-share-id="' + escapeHtml(mod.id) + '">' + t('share-button') + '</button>' +
-      '<a class="btn btn-ghost" id="mod-tuto-btn" href="/tuto.html?mod=' + encodeURIComponent(mod.id) + '">' + t('mod-tuto-button') + '</a>' +
+      '<span class="fav-icon">' + icon('heart') + '</span> <span class="fav-toggle-label">' + escapeHtml(favLabel) + '</span></button>' +
+      '<button type="button" class="btn btn-ghost" id="share-btn" data-share-id="' + escapeHtml(mod.id) + '">' + iconLabel('link', t('share-button')) + '</button>' +
+      '<a class="btn btn-ghost" id="mod-tuto-btn" href="/tuto.html?mod=' + encodeURIComponent(mod.id) + '">' + iconLabel('book-open', t('mod-tuto-button')) + '</a>' +
       '</div>' +
       '<div id="mod-similar-section" class="mod-similar-section"></div>' +
       '<div id="mod-reviews-section" class="mod-reviews-section"></div>';
@@ -1096,14 +1104,14 @@
       '<div class="author-profile-stats">' +
       '<div class="author-stat"><span class="author-stat-value">' + list.length + '</span><span class="author-stat-label">' + escapeHtml(t('author-stat-mods')) + '</span></div>' +
       '<div class="author-stat"><span class="author-stat-value">' + formatCount(totalDownloads) + '</span><span class="author-stat-label">' + escapeHtml(t('author-stat-downloads')) + '</span></div>' +
-      '<div class="author-stat"><span class="author-stat-value">' + (avgRating === null ? '—' : '★ ' + avgRating.toFixed(1)) + '</span><span class="author-stat-label">' + escapeHtml(t('author-stat-rating')) + (ratingCount ? ' (' + ratingCount + ')' : '') + '</span></div>' +
+      '<div class="author-stat"><span class="author-stat-value">' + (avgRating === null ? '—' : icon('star') + ' ' + avgRating.toFixed(1)) + '</span><span class="author-stat-label">' + escapeHtml(t('author-stat-rating')) + (ratingCount ? ' (' + ratingCount + ')' : '') + '</span></div>' +
       '</div>' +
       '</div>' +
       '<h2 class="author-mods-title">' + escapeHtml(t('author-mods-title')) + '</h2>' +
       '<div class="mods-list author-mods-list">' + cards + '</div>';
 
     var backLabel = document.getElementById('author-back-btn');
-    if (backLabel) backLabel.textContent = t('back-button');
+    if (backLabel) backLabel.innerHTML = iconLabel('arrow-left', t('back-button'));
     document.title = displayName + ' — MultiDB';
   }
 
@@ -1310,7 +1318,8 @@
     setText('account-forgot-title', 'account-forgot-title');
     setText('account-forgot-email-label', 'account-email');
     setText('deblock-forgot-submit', 'account-send-reset');
-    setText('deblock-back-to-login', 'account-back-login');
+    var backLoginEl = document.getElementById('deblock-back-to-login');
+    if (backLoginEl) backLoginEl.innerHTML = iconLabel('arrow-left', t('account-back-login'));
     setText('account-loading-text', 'account-loading');
     setPlaceholder('deblock-signup-pseudo', 'account-pseudo-placeholder');
 
@@ -1393,10 +1402,11 @@
     }
   }
 
-  function showLoginError(msg) {
+  function showLoginError(msg, isSuccess) {
     var errEl = document.getElementById('deblock-login-error');
     if (!errEl) return;
-    errEl.textContent = msg;
+    errEl.innerHTML = iconLabel(isSuccess ? 'circle-check' : 'circle-alert', msg);
+    errEl.style.color = isSuccess ? 'var(--green)' : '';
     errEl.hidden = false;
   }
 
@@ -1642,10 +1652,10 @@
         if (!pwInput || !toggle) return;
         if (pwInput.type === 'password') {
           pwInput.type = 'text';
-          toggle.textContent = '🙈';
+          toggle.innerHTML = icon('eye-off');
         } else {
           pwInput.type = 'password';
-          toggle.textContent = '👁';
+          toggle.innerHTML = icon('eye');
         }
       }
     });
@@ -1725,7 +1735,7 @@
       try {
         await Deblock.signUp(email, password, pseudo || null);
         showAuthLoading(false);
-        showLoginError(t('account-signup-success'));
+        showLoginError(t('account-signup-success'), true);
       } catch (err) {
         showAuthLoading(false);
         showLoginError(err.message || t('account-err-signup'));
@@ -1877,7 +1887,7 @@
 
     function showProfileMsg(msg, isSuccess) {
       if (!msgEl) return;
-      msgEl.textContent = msg;
+      msgEl.innerHTML = iconLabel(isSuccess ? 'circle-check' : 'circle-alert', msg);
       msgEl.hidden = false;
       msgEl.style.color = isSuccess ? 'var(--green)' : '#f87171';
       setTimeout(function () { msgEl.hidden = true; }, 4000);
@@ -1949,7 +1959,7 @@
             updateDeblockUI();
             showProfileMsg(t('profile-avatar-saved'), true);
           } catch (err) {
-            showProfileMsg('❌ ' + (err.message || 'Erreur lors de l\'upload.'), false);
+            showProfileMsg(err.message || 'Erreur lors de l\'upload.', false);
           } finally {
             setTimeout(function () { setProgress(0); if (progressWrap) progressWrap.hidden = true; }, 1200);
             saveBtn.disabled = !pendingFile;
@@ -1969,7 +1979,7 @@
             updateDeblockUI();
             showProfileMsg(t('profile-avatar-removed'), true);
           } catch (err) {
-            showProfileMsg('❌ ' + (err.message || 'Erreur.'), false);
+            showProfileMsg(err.message || 'Erreur.', false);
           }
         });
       }
@@ -2294,7 +2304,7 @@
     total = total || 5;
     var html = '';
     for (var i = 1; i <= total; i++) {
-      html += '<span class="review-star' + (i <= rating ? ' filled' : '') + '">★</span>';
+      html += '<span class="review-star' + (i <= rating ? ' filled' : '') + '">' + icon('star') + '</span>';
     }
     return html;
   }
@@ -2302,7 +2312,7 @@
   function buildAvgHtml(reviews) {
     if (!reviews.length) return '<span class="reviews-no-badge">' + t('reviews-no-badge') + '</span>';
     var avg = (reviews.reduce(function (s, r) { return s + r.rating; }, 0) / reviews.length).toFixed(1);
-    return '<span class="reviews-avg-badge">★ ' + avg + ' <span class="reviews-count">(' + reviews.length + ' ' + t('reviews-count-suffix') + ')</span></span>';
+    return '<span class="reviews-avg-badge">' + icon('star') + ' ' + avg + ' <span class="reviews-count">(' + reviews.length + ' ' + t('reviews-count-suffix') + ')</span></span>';
   }
 
   function buildReviewCardsHtml(reviews) {
@@ -2352,10 +2362,10 @@
     } else if (!currentUser) {
       formHtml = '<div class="review-deblock-prompt"><svg width="18" height="18" viewBox="0 0 24 24" fill="#22c55e"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg><span>' + t('reviews-connect-prompt') + '</span><button type="button" class="btn-deblock-inline" id="review-deblock-login-btn">' + t('reviews-login-btn') + '</button></div>';
     } else if (alreadyReviewed) {
-      formHtml = '<p class="review-already-done">' + t('reviews-already-done') + '</p>';
+      formHtml = '<p class="review-already-done">' + icon('circle-check') + '<span>' + t('reviews-already-done') + '</span></p>';
     } else {
       var starsHtml = '';
-      for (var i = 1; i <= 5; i++) starsHtml += '<span class="star-pick" data-val="' + i + '">★</span>';
+      for (var i = 1; i <= 5; i++) starsHtml += '<span class="star-pick" data-val="' + i + '">' + icon('star') + '</span>';
       formHtml = '<div class="review-form" id="review-form-wrap"><p class="review-form-title">' +
         t('reviews-form-title-pre') + '<strong style="color:var(--green-muted)">' + escapeHtml(Deblock.getDisplayName()) + '</strong></p>' +
         '<div class="review-form-fields"><div class="review-form-row"><div class="review-star-picker" data-selected="0">' +
@@ -2409,7 +2419,7 @@
           .then(function () {
             markReviewed(modId);
             var form = document.getElementById('review-form-wrap');
-            if (form) form.innerHTML = '<p class="review-success-msg">' + t('reviews-success') + '</p>';
+            if (form) form.innerHTML = '<p class="review-success-msg">' + icon('circle-check') + '<span>' + t('reviews-success') + '</span></p>';
             return fetchModReviews(modId);
           })
           .then(function (reviews) { refreshReviewsList(reviews, section); loadReviewStats(); })
@@ -2422,7 +2432,7 @@
               ? t('reviews-already-left')
               : mfaNeeded ? t('mfa-action-blocked')
                 : t('reviews-error') + escapeHtml(err.message || '');
-            submitBtn.insertAdjacentHTML('afterend', '<p class="review-error-msg">' + msg + '</p>');
+            submitBtn.insertAdjacentHTML('afterend', '<p class="review-error-msg">' + icon('circle-alert') + '<span>' + msg + '</span></p>');
             // Session en attente de code : on amène l'utilisateur à l'écran 2FA.
             if (mfaNeeded) syncMfaGate();
           });
@@ -2459,7 +2469,7 @@
   function buildRatingBadgeHtml(modId) {
     var stat = modReviewStats[modId];
     if (!stat || !stat.count) return '';
-    return '<span class="mod-card-rating">★ ' + stat.avg.toFixed(1) +
+    return '<span class="mod-card-rating">' + icon('star') + ' ' + stat.avg.toFixed(1) +
       ' <span class="rating-count">(' + stat.count + ')</span></span>';
   }
 

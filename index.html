@@ -42,7 +42,7 @@
       <span class="logo-text">Multi<em>DB</em></span>
     </a>
     <div class="search-bar" id="search-wrapper">
-      <span class="search-icon">🔍</span>
+      <span class="search-icon" data-icon="search" aria-hidden="true"></span>
       <input type="text" id="search-input" placeholder="Rechercher un mod, un auteur…" autocomplete="off">
       <div class="sort-control">
         <label for="sort-select" class="sort-label" id="sort-label">Trier :</label>
@@ -58,9 +58,9 @@
     </div>
     <div class="header-actions">
       <div class="theme-switcher" id="theme-switcher" role="group" aria-label="Thème du site">
-        <button type="button" class="theme-btn" data-theme-choice="dark" aria-label="Sombre" title="Sombre" aria-pressed="true">☾</button>
-        <button type="button" class="theme-btn" data-theme-choice="light" aria-label="Clair" title="Clair" aria-pressed="false">☀</button>
-        <button type="button" class="theme-btn" data-theme-choice="material" aria-label="Material 3 Expressive" title="Material 3 Expressive" aria-pressed="false">✦</button>
+        <button type="button" class="theme-btn" data-theme-choice="dark" aria-label="Sombre" title="Sombre" aria-pressed="true"><span class="icon" data-icon="moon" aria-hidden="true"></span></button>
+        <button type="button" class="theme-btn" data-theme-choice="light" aria-label="Clair" title="Clair" aria-pressed="false"><span class="icon" data-icon="sun" aria-hidden="true"></span></button>
+        <button type="button" class="theme-btn" data-theme-choice="material" aria-label="Material 3 Expressive" title="Material 3 Expressive" aria-pressed="false"><span class="icon" data-icon="sparkles" aria-hidden="true"></span></button>
       </div>
       <div class="lang-switcher" id="lang-switcher" aria-label="Language / Langue"></div>
       <div id="deblock-auth-widget" class="deblock-auth-widget">
@@ -91,9 +91,9 @@
     </div>
 
     <div class="announcement-banner">
-      <span class="announcement-icon">🌐</span>
+      <span class="announcement-icon" data-icon="globe" aria-hidden="true"></span>
       <span class="announcement-text" id="announcement-text">+8000 serveurs répertoriés sur notre autre site, <strong>MultiCraft Info</strong> !</span>
-      <a href="https://multicraft-info.netlify.app" target="_blank" rel="noopener noreferrer" class="announcement-btn" id="announcement-btn">Accéder →</a>
+      <a href="https://multicraft-info.netlify.app" target="_blank" rel="noopener noreferrer" class="announcement-btn" id="announcement-btn"><span>Accéder</span><span class="icon" data-icon="arrow-right" aria-hidden="true"></span></a>
     </div>
 
     <div class="category-filters" id="category-filters" role="group" aria-label="Filtrer par catégorie">
@@ -101,9 +101,9 @@
       <button type="button" class="filter-btn" data-category="mod">Mods</button>
       <button type="button" class="filter-btn" data-category="texture">Packs de textures</button>
       <button type="button" class="filter-btn" data-category="game">Jeux</button>
-      <button type="button" class="filter-btn" data-category="favorites">♥ Favoris</button>
+      <button type="button" class="filter-btn" data-category="favorites"><span class="icon" data-icon="heart" aria-hidden="true"></span><span>Favoris</span></button>
       <button type="button" class="btn-post-mod" id="post-mod-btn">Poster un mod</button>
-      <a href="tuto.html" class="btn-tuto" id="tuto-btn">📖 Tutoriel</a>
+      <a href="tuto.html" class="btn-tuto" id="tuto-btn"><span class="icon" data-icon="book-open" aria-hidden="true"></span><span>Tutoriel</span></a>
     </div>
 
     <div class="active-filters" id="active-filters" hidden></div>
@@ -119,12 +119,12 @@
   </section>
 
   <section class="page" id="page-detail">
-    <button class="btn btn-ghost back-btn" id="back-btn" type="button">↩ Retour à la liste</button>
+    <button class="btn btn-ghost back-btn" id="back-btn" type="button"><span class="icon" data-icon="arrow-left" aria-hidden="true"></span><span>Retour à la liste</span></button>
     <div id="mod-detail-content"></div>
   </section>
 
   <section class="page" id="page-author">
-    <button class="btn btn-ghost back-btn" id="author-back-btn" type="button">↩ Retour à la liste</button>
+    <button class="btn btn-ghost back-btn" id="author-back-btn" type="button"><span class="icon" data-icon="arrow-left" aria-hidden="true"></span><span>Retour à la liste</span></button>
     <div id="author-profile-content"></div>
   </section>
 
@@ -148,7 +148,7 @@
             <label for="deblock-password" id="account-password-label">Mot de passe</label>
             <div class="deblock-password-row">
               <input type="password" id="deblock-password" class="review-input" placeholder="••••••••" autocomplete="current-password">
-              <button type="button" id="deblock-password-toggle" class="deblock-password-toggle" aria-label="Afficher le mot de passe">👁</button>
+              <button type="button" id="deblock-password-toggle" class="deblock-password-toggle" aria-label="Afficher le mot de passe"><span class="icon" data-icon="eye" aria-hidden="true"></span></button>
             </div>
           </div>
           <button id="deblock-login-submit" class="btn btn-primary" style="width:100%;margin-top:0.75rem;">Se connecter</button>
@@ -200,7 +200,7 @@
           </div>
           <button id="deblock-forgot-submit" class="btn btn-primary" style="width:100%;margin-top:0.75rem;">Envoyer le lien de réinitialisation</button>
           <p class="deblock-auth-switch" style="margin-top:0.75rem;font-size:0.82rem;text-align:center;">
-            <a href="#" id="deblock-back-to-login" style="color:var(--green);">← Retour à la connexion</a>
+            <a href="#" id="deblock-back-to-login" style="color:var(--green);"><span class="icon" data-icon="arrow-left" aria-hidden="true"></span><span>Retour à la connexion</span></a>
           </p>
         </div>
         <!-- Two-step verification mode -->
@@ -347,7 +347,7 @@
 
 <div class="modal-overlay" id="post-mod-overlay">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="post-mod-title">
-    <button type="button" class="modal-close" id="post-mod-close" aria-label="Fermer">✕</button>
+    <button type="button" class="modal-close" id="post-mod-close" aria-label="Fermer"><span class="icon" data-icon="x" aria-hidden="true"></span></button>
     <h2 id="post-mod-title">Poster un mod</h2>
     <p id="post-mod-text">Pour poster un mod, envoie un message sur Discord à <strong>.lucas76.</strong> ou un mail à <a href="mailto:deblock-studios@proton.me">deblock-studios@proton.me</a>.</p>
   </div>
@@ -368,7 +368,7 @@
 
 <div class="modal-overlay share-overlay" id="share-overlay">
   <div class="modal-box share-box" role="dialog" aria-modal="true" aria-labelledby="share-title">
-    <button type="button" class="modal-close" id="share-close" aria-label="Fermer">✕</button>
+    <button type="button" class="modal-close" id="share-close" aria-label="Fermer"><span class="icon" data-icon="x" aria-hidden="true"></span></button>
     <h2 id="share-title">Partager ce mod</h2>
     <p class="share-mod-name" id="share-mod-name"></p>
     <div class="share-qr-wrap">
@@ -384,19 +384,19 @@
 </div>
 
 <div class="gallery-overlay" id="gallery-overlay" role="dialog" aria-modal="true" aria-label="Galerie">
-  <button type="button" class="gallery-close" id="gallery-close" aria-label="Fermer">✕</button>
-  <button type="button" class="gallery-nav gallery-prev" id="gallery-prev" aria-label="Image précédente">‹</button>
+  <button type="button" class="gallery-close" id="gallery-close" aria-label="Fermer"><span class="icon" data-icon="x" aria-hidden="true"></span></button>
+  <button type="button" class="gallery-nav gallery-prev" id="gallery-prev" aria-label="Image précédente"><span class="icon" data-icon="chevron-left" aria-hidden="true"></span></button>
   <img class="gallery-lightbox-img" id="gallery-lightbox-img" src="" alt="">
-  <button type="button" class="gallery-nav gallery-next" id="gallery-next" aria-label="Image suivante">›</button>
+  <button type="button" class="gallery-nav gallery-next" id="gallery-next" aria-label="Image suivante"><span class="icon" data-icon="chevron-right" aria-hidden="true"></span></button>
   <div class="gallery-counter" id="gallery-counter"></div>
 </div>
 
 <div class="survey-overlay" id="survey-overlay">
   <div class="survey-modal">
-    <button type="button" class="survey-close" id="survey-close" aria-label="Fermer">✕</button>
+    <button type="button" class="survey-close" id="survey-close" aria-label="Fermer"><span class="icon" data-icon="x" aria-hidden="true"></span></button>
     <p id="survey-text">Nous aimerions connaitre votre avis sur MultiDB. Nous avons créé un sondage : il ne dure pas plus d'une minute à remplir ! Un grand merci à ceux qui le feront, vous aidez le développement de MultiDB.</p>
     <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 1.25rem;">
-      <a href="https://framaforms.org/multidb-1785415778" class="survey-btn" id="survey-link" target="_blank" rel="noopener noreferrer">🤝 Donner mon avis</a>
+      <a href="https://framaforms.org/multidb-1785415778" class="survey-btn" id="survey-link" target="_blank" rel="noopener noreferrer"><span class="icon" data-icon="handshake" aria-hidden="true"></span><span>Donner mon avis</span></a>
       <button type="button" class="survey-skip" id="survey-skip">Plus tard</button>
     </div>
   </div>
@@ -404,6 +404,7 @@
 
 <script defer src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script defer src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<script defer src="js/icons.js"></script>
 <script defer src="i18n.js"></script>
 <script defer src="js/deblock-auth.js"></script>
 <script defer src="js/mfa.js"></script>

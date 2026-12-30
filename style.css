@@ -40,6 +40,32 @@ html {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ── Icônes SVG (jeu js/icons.js) ── */
+
+svg.icon {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  line-height: 1;
+  vertical-align: -0.125em;
+}
+
+.icon > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 body {
   font-family: var(--font);
   background: var(--bg-deep);
@@ -223,6 +249,11 @@ body.cursor-active #cursor-halo {
   width: 22px;
   height: 22px;
   font-size: 0.7rem;
+}
+
+.site-header.compact .theme-btn .icon {
+  width: 12px;
+  height: 12px;
 }
 
 .site-header.compact .lang-toggle {
@@ -413,7 +444,7 @@ body.cursor-active #cursor-halo {
 }
 
 .search-icon {
-  font-size: 0.78rem;
+  font-size: 0.95rem;
   opacity: 0.5;
   flex-shrink: 0;
 }
@@ -451,6 +482,9 @@ body.cursor-active #cursor-halo {
 }
 
 .filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   padding: 0.5rem 1.1rem;
   border: 1px solid var(--border);
   background: var(--bg-card);
@@ -1307,13 +1341,16 @@ body.cursor-active #cursor-halo {
 }
 
 .deblock-password-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text-muted);
   cursor: pointer;
   padding: 0 10px;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
 .deblock-password-toggle:hover {
@@ -1333,11 +1370,20 @@ body.cursor-active #cursor-halo {
 }
 
 .deblock-auth-switch a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   text-decoration: none;
 }
 
 .deblock-auth-switch a:hover {
   text-decoration: underline;
+}
+
+.legal-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .deblock-auth-loading {
@@ -1363,7 +1409,15 @@ body.cursor-active #cursor-halo {
 }
 
 .profile-status-msg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
   font-size: 0.85rem;
+}
+
+.profile-status-msg[hidden] {
+  display: none;
 }
 
 .profile-section {
@@ -1614,9 +1668,18 @@ body.cursor-active #cursor-halo {
 }
 
 .review-star {
+  display: inline-flex;
   font-size: 0.78rem;
   color: var(--border-strong);
   line-height: 1;
+}
+
+.review-star svg,
+.star-pick svg,
+.reviews-avg-badge svg,
+.mod-card-rating svg,
+.author-stat-value svg {
+  fill: currentColor;
 }
 
 .review-star.filled {
@@ -1712,6 +1775,8 @@ body.cursor-active #cursor-halo {
 }
 
 .star-pick {
+  display: inline-flex;
+  align-items: center;
   font-size: 1.4rem;
   color: var(--border-strong);
   cursor: pointer;
@@ -1767,6 +1832,10 @@ body.cursor-active #cursor-halo {
 
 .review-already-done,
 .review-success-msg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   font-size: 0.82rem;
   color: var(--green);
   text-align: center;
@@ -1780,6 +1849,9 @@ body.cursor-active #cursor-halo {
 }
 
 .review-error-msg {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
   font-size: 0.78rem;
   color: #f87171;
   margin: 0.35rem 0 0;
@@ -2148,7 +2220,9 @@ body.cursor-active #cursor-halo {
 }
 
 .survey-modal .survey-btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0.65rem 1.3rem;
   background: var(--green);
   color: #fff;
@@ -2237,7 +2311,8 @@ body.cursor-active #cursor-halo {
 }
 
 .announcement-icon {
-  font-size: 0.92rem;
+  font-size: 1rem;
+  color: var(--green-muted);
   flex-shrink: 0;
 }
 
@@ -2430,9 +2505,23 @@ body.cursor-active #cursor-halo {
   margin-left: auto;
   flex-shrink: 0;
   color: #f472b6;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   line-height: 1;
   filter: drop-shadow(0 0 6px rgba(244, 114, 182, 0.35));
+}
+
+.mod-card-fav svg {
+  fill: currentColor;
+}
+
+.fav-icon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 1rem;
+}
+
+.fav-toggle-btn.active .fav-icon svg {
+  fill: currentColor;
 }
 
 .fav-btn {
@@ -2518,6 +2607,9 @@ body.cursor-active #cursor-halo {
 /* ── Badges, tags, filtres actifs ── */
 
 .mod-card-downloaded-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
   flex-shrink: 0;
   padding: 0.12rem 0.5rem;
   border-radius: 999px;
@@ -2964,6 +3056,9 @@ body.cursor-active #cursor-halo {
 }
 
 .author-stat-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
   font-size: 1.35rem;
   font-weight: 700;
   color: var(--green-muted);
@@ -3008,6 +3103,11 @@ body.cursor-active #cursor-halo {
   align-items: center;
   justify-content: center;
   transition: background var(--transition), color var(--transition), transform var(--transition);
+}
+
+.theme-btn .icon {
+  width: 14px;
+  height: 14px;
 }
 
 .theme-btn:hover {

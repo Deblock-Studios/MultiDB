@@ -287,7 +287,7 @@
     </a>
     <div class="header-actions">
       <div class="lang-switcher" id="lang-switcher" aria-label="Language / Langue"></div>
-      <a href="index.html" class="btn btn-ghost btn-header" id="back-home-btn">← <span id="back-label">Accueil</span></a>
+      <a href="index.html" class="btn btn-ghost btn-header" id="back-home-btn"><span class="icon" data-icon="arrow-left" aria-hidden="true"></span> <span id="back-label">Accueil</span></a>
     </div>
   </div>
 </header>
@@ -320,17 +320,17 @@
       </div>
       <div class="tuto-choices">
         <button type="button" class="tuto-choice-btn" data-type="mod">
-          <span class="icon">🧩</span>
+          <span class="icon" data-icon="puzzle" aria-hidden="true"></span>
           <span id="choice-mod">Mod</span>
           <span class="sub" id="choice-mod-sub">Ajoute des fonctionnalités</span>
         </button>
         <button type="button" class="tuto-choice-btn" data-type="texture">
-          <span class="icon">🎨</span>
+          <span class="icon" data-icon="palette" aria-hidden="true"></span>
           <span id="choice-texture">Texture pack</span>
           <span class="sub" id="choice-texture-sub">Change l'apparence du jeu</span>
         </button>
         <button type="button" class="tuto-choice-btn" data-type="game">
-          <span class="icon">🎮</span>
+          <span class="icon" data-icon="gamepad" aria-hidden="true"></span>
           <span id="choice-game">Jeu</span>
           <span class="sub" id="choice-game-sub">Joue à un autre jeu</span>
         </button>
@@ -346,11 +346,11 @@
       <div class="tuto-os-help" id="os-help">iPhone/iPad/Mac = iOS/macOS · Samsung/Xiaomi/Oppo etc. = Android</div>
       <div class="tuto-os-list">
         <button type="button" class="tuto-os-btn" data-os="android">
-          <span class="icon">📱</span>
+          <span class="icon" data-icon="smartphone" aria-hidden="true"></span>
           <span>Android</span>
         </button>
         <button type="button" class="tuto-os-btn" data-os="ios">
-          <span class="icon">🍎</span>
+          <span class="icon" data-icon="apple" aria-hidden="true"></span>
           <span id="os-ios-label">iOS / macOS</span>
         </button>
       </div>
@@ -360,7 +360,7 @@
     <div class="tuto-step" id="step-3">
       <div id="tuto-result-content"></div>
       <div class="tuto-actions">
-        <button type="button" class="btn btn-ghost" id="tuto-restart-btn">↩ <span id="restart-label">Recommencer</span></button>
+        <button type="button" class="btn btn-ghost" id="tuto-restart-btn"><span class="icon" data-icon="rotate-ccw" aria-hidden="true"></span> <span id="restart-label">Recommencer</span></button>
       </div>
     </div>
 
@@ -376,6 +376,7 @@
   </a>
 </footer>
 
+<script src="js/icons.js"></script>
 <script src="i18n.js"></script>
 <script>
 (function () {
@@ -397,6 +398,10 @@
   function t(key) {
     if (window.i18n) return window.i18n.t(key);
     return key;
+  }
+
+  function iconSvg(name) {
+    return window.MDIcons ? window.MDIcons.svg(name) : '';
   }
 
   function currentLangCode() {
@@ -431,7 +436,7 @@
     var surveyTextEl = document.getElementById('survey-text');
     if (surveyTextEl) surveyTextEl.textContent = t('survey-text');
     var surveyLinkEl = document.getElementById('survey-link');
-    if (surveyLinkEl) surveyLinkEl.textContent = t('survey-btn');
+    if (surveyLinkEl) surveyLinkEl.innerHTML = iconSvg('handshake') + '<span>' + t('survey-btn') + '</span>';
     var surveySkipEl = document.getElementById('survey-skip');
     if (surveySkipEl) surveySkipEl.textContent = t('survey-skip');
     var surveyCloseEl = document.getElementById('survey-close');
@@ -486,15 +491,16 @@
     var type = currentType;
     var os = currentOs;
     var container = document.getElementById('tuto-result-content');
+    var typeIcon = type === 'mod' ? 'puzzle' : type === 'texture' ? 'palette' : 'gamepad';
     var html = '';
 
     if (type === 'mod') {
       if (os === 'windows') {
-        html = '<div class="tuto-result"><h3>' + t('mod-windows-title') + '</h3><div class="impossible">' + t('mod-windows-impossible') + '</div></div>';
+        html = '<div class="tuto-result"><h3>' + iconSvg(typeIcon) + '<span>' + t('mod-windows-title') + '</span></h3><div class="impossible">' + t('mod-windows-impossible') + '</div></div>';
       } else if (os === 'linux') {
-        html = '<div class="tuto-result"><h3>' + t('mod-linux-title') + '</h3><div class="impossible">' + t('mod-linux-impossible') + '</div></div>';
+        html = '<div class="tuto-result"><h3>' + iconSvg(typeIcon) + '<span>' + t('mod-linux-title') + '</span></h3><div class="impossible">' + t('mod-linux-impossible') + '</div></div>';
       } else if (os === 'android') {
-        html = '<div class="tuto-result"><h3>' + t('mod-android-title') + '</h3>'
+        html = '<div class="tuto-result"><h3>' + iconSvg(typeIcon) + '<span>' + t('mod-android-title') + '</span></h3>'
           + '<p>' + t('mod-android-intro') + '</p>'
           + '<p><strong>' + t('mod-android-req-title') + '</strong></p>'
           + '<ul><li>' + t('mod-android-req-1') + '</li><li>' + t('mod-android-req-2') + '</li></ul>'
@@ -502,7 +508,7 @@
           + '<ol style="margin-top:1rem;padding-left:1.2rem;"><li>' + t('mod-android-step1') + '</li><li>' + t('mod-android-step2') + '</li><li>' + t('mod-android-step3') + '</li><li>' + t('mod-android-step4') + '</li><li>' + applyModFolder(t('mod-android-step5')) + '</li></ol>'
           + '</div>';
       } else if (os === 'ios') {
-        html = '<div class="tuto-result"><h3>' + t('mod-ios-title') + '</h3>'
+        html = '<div class="tuto-result"><h3>' + iconSvg(typeIcon) + '<span>' + t('mod-ios-title') + '</span></h3>'
           + '<p><strong>' + t('mod-ios-req-title') + '</strong></p>'
           + '<ul><li>' + t('mod-ios-req-1') + '</li></ul>'
           + '<ol style="margin-top:1rem;padding-left:1.2rem;"><li>' + t('mod-ios-step1') + '</li><li>' + t('mod-ios-step2') + '</li><li>' + t('mod-ios-step3') + '</li><li>' + t('mod-ios-step4') + '</li><li>' + t('mod-ios-step5') + '</li><li>' + t('mod-ios-step6') + '</li></ol>'
@@ -511,46 +517,46 @@
       }
     } else if (type === 'texture') {
       if (os === 'windows') {
-        html = '<div class="tuto-result"><h3>' + t('texture-windows-title') + '</h3>'
+        html = '<div class="tuto-result"><h3>' + iconSvg(typeIcon) + '<span>' + t('texture-windows-title') + '</span></h3>'
           + '<ol style="padding-left:1.2rem;"><li>' + t('texture-windows-step1') + '</li><li>' + t('texture-windows-step2') + '</li><li>' + t('texture-windows-step3') + '</li></ol>'
           + '</div>';
       } else if (os === 'linux') {
-        html = '<div class="tuto-result"><h3>' + t('texture-linux-title') + '</h3>'
+        html = '<div class="tuto-result"><h3>' + iconSvg(typeIcon) + '<span>' + t('texture-linux-title') + '</span></h3>'
           + '<span class="note">' + t('texture-linux-note') + '</span>'
           + '<ol style="margin-top:1rem;padding-left:1.2rem;"><li>' + t('texture-linux-step1') + '</li><li>' + t('texture-linux-step2') + '</li><li>' + t('texture-linux-step3') + '</li></ol>'
           + '</div>';
       } else if (os === 'android') {
-        html = '<div class="tuto-result"><h3>' + t('texture-android-title') + '</h3>'
+        html = '<div class="tuto-result"><h3>' + iconSvg(typeIcon) + '<span>' + t('texture-android-title') + '</span></h3>'
           + '<p><strong>' + t('texture-android-req-title') + '</strong></p>'
           + '<ul><li>' + t('texture-android-req-1') + '</li><li>' + t('texture-android-req-2') + '</li></ul>'
           + '<span class="note">' + t('texture-android-note') + '</span>'
           + '<ol style="margin-top:1rem;padding-left:1.2rem;"><li>' + t('texture-android-step1') + '</li><li>' + t('texture-android-step2') + '</li><li>' + t('texture-android-step3') + '</li><li>' + t('texture-android-step4') + '</li><li>' + t('texture-android-step5') + '</li></ol>'
           + '</div>';
       } else if (os === 'ios') {
-        html = '<div class="tuto-result"><h3>' + t('texture-ios-title') + '</h3>'
+        html = '<div class="tuto-result"><h3>' + iconSvg(typeIcon) + '<span>' + t('texture-ios-title') + '</span></h3>'
           + '<span class="warning">' + t('texture-ios-disclaimer') + '</span>'
           + '<ol style="margin-top:1rem;padding-left:1.2rem;"><li>' + t('texture-ios-step1') + '</li><li>' + t('texture-ios-step2') + '</li><li>' + t('texture-ios-step3') + '</li></ol>'
           + '</div>';
       }
     } else if (type === 'game') {
       if (os === 'windows') {
-        html = '<div class="tuto-result"><h3>' + t('game-windows-title') + '</h3>'
+        html = '<div class="tuto-result"><h3>' + iconSvg(typeIcon) + '<span>' + t('game-windows-title') + '</span></h3>'
           + '<ol style="padding-left:1.2rem;"><li>' + t('game-windows-step1') + '</li><li>' + t('game-windows-step2') + '</li><li>' + t('game-windows-step3') + '</li></ol>'
           + '</div>';
       } else if (os === 'linux') {
-        html = '<div class="tuto-result"><h3>' + t('game-linux-title') + '</h3>'
+        html = '<div class="tuto-result"><h3>' + iconSvg(typeIcon) + '<span>' + t('game-linux-title') + '</span></h3>'
           + '<span class="note">' + t('game-linux-note') + '</span>'
           + '<ol style="margin-top:1rem;padding-left:1.2rem;"><li>' + t('game-linux-step1') + '</li><li>' + t('game-linux-step2') + '</li><li>' + t('game-linux-step3') + '</li></ol>'
           + '</div>';
       } else if (os === 'android') {
-        html = '<div class="tuto-result"><h3>' + t('game-android-title') + '</h3>'
+        html = '<div class="tuto-result"><h3>' + iconSvg(typeIcon) + '<span>' + t('game-android-title') + '</span></h3>'
           + '<p><strong>' + t('game-android-req-title') + '</strong></p>'
           + '<ul><li>' + t('game-android-req-1') + '</li><li>' + t('game-android-req-2') + '</li></ul>'
           + '<span class="note">' + t('game-android-note') + '</span>'
           + '<ol style="margin-top:1rem;padding-left:1.2rem;"><li>' + t('game-android-step1') + '</li><li>' + t('game-android-step2') + '</li><li>' + t('game-android-step3') + '</li><li>' + t('game-android-step4') + '</li><li>' + t('game-android-step5') + '</li></ol>'
           + '</div>';
       } else if (os === 'ios') {
-        html = '<div class="tuto-result"><h3>' + t('game-ios-title') + '</h3>'
+        html = '<div class="tuto-result"><h3>' + iconSvg(typeIcon) + '<span>' + t('game-ios-title') + '</span></h3>'
           + '<span class="warning">' + t('game-ios-disclaimer') + '</span>'
           + '<ol style="margin-top:1rem;padding-left:1.2rem;"><li>' + t('game-ios-step1') + '</li><li>' + t('game-ios-step2') + '</li><li>' + t('game-ios-step3') + '</li></ol>'
           + '</div>';
@@ -689,10 +695,10 @@
 
 <div class="survey-overlay" id="survey-overlay">
   <div class="survey-modal">
-    <button type="button" class="survey-close" id="survey-close" aria-label="Fermer" data-i18n-aria-label="annex-close">✕</button>
+    <button type="button" class="survey-close" id="survey-close" aria-label="Fermer" data-i18n-aria-label="annex-close"><span class="icon" data-icon="x" aria-hidden="true"></span></button>
     <p id="survey-text" data-i18n="survey-text">Hey ! L'équipe de MultiDB aimerais connaitre votre avis sur le site. Si vous le souhaitez, un sondage qui ne prend pas plus d'une minute a été créé. Un grand merci à vous</p>
     <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 1.25rem;">
-      <a href="https://framaforms.org/multidb-1785415778" class="survey-btn" id="survey-link" target="_blank" rel="noopener noreferrer" data-i18n="survey-btn">🤝 Donner mon avis</a>
+      <a href="https://framaforms.org/multidb-1785415778" class="survey-btn" id="survey-link" target="_blank" rel="noopener noreferrer"><span class="icon" data-icon="handshake" aria-hidden="true"></span><span data-i18n="survey-btn">Donner mon avis</span></a>
       <button type="button" class="survey-skip" id="survey-skip" data-i18n="survey-skip">Plus tard</button>
     </div>
   </div>
