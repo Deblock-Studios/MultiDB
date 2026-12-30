@@ -17,6 +17,9 @@
       'filter-mods': 'Mods',
       'filter-textures': 'Packs de textures',
       'filter-games': 'Jeux',
+      'filter-server-mods': 'Mods serveur',
+      'filter-server-mods-desc': 'Mods conçus pour les serveurs MultiCraft.',
+      'server-mods-empty': 'Les mods serveurs ne sont pas encore disponible sur MultiCraft',
       'sort-label': 'Trier :',
       'sort-downloads-desc': 'Du plus téléchargé au moins téléchargé',
       'sort-downloads-asc': 'Du moins téléchargé au plus téléchargé',
@@ -223,6 +226,9 @@
       'filter-mods': 'Mods',
       'filter-textures': 'Texture Packs',
       'filter-games': 'Games',
+      'filter-server-mods': 'Server mods',
+      'filter-server-mods-desc': 'Mods made for MultiCraft servers.',
+      'server-mods-empty': 'Server mods are not available on MultiCraft yet.',
       'sort-label': 'Sort:',
       'sort-downloads-desc': 'Most downloaded',
       'sort-downloads-asc': 'Least downloaded',
@@ -572,6 +578,11 @@
       else if (category === 'mod') btn.textContent = t('filter-mods');
       else if (category === 'texture') btn.textContent = t('filter-textures');
       else if (category === 'game') btn.textContent = t('filter-games');
+      else if (category === 'server') {
+        btn.textContent = t('filter-server-mods');
+        btn.title = t('filter-server-mods-desc');
+        btn.setAttribute('aria-label', t('filter-server-mods') + ' — ' + t('filter-server-mods-desc'));
+      }
       else if (category === 'favorites') btn.innerHTML = iconLabel('heart', t('filter-favorites'));
     });
     var sortLabelEl = document.getElementById('sort-label');
@@ -734,7 +745,7 @@
 
   // ========== FILTRES PARTAGEABLES (URL) ==========
 
-  var VALID_FILTERS = ['all', 'mod', 'texture', 'game', 'favorites'];
+  var VALID_FILTERS = ['all', 'mod', 'texture', 'game', 'server', 'favorites'];
 
   function setFilterButtonsActive() {
     filterButtons.forEach(function (btn) {
@@ -888,6 +899,14 @@
     modsCountEl.textContent = filtered.length + ' ' + countText;
 
     if (filtered.length === 0) {
+      if (currentFilter === 'server') {
+        modsListEl.innerHTML =
+          '<div class="empty-state server-mods-empty">' +
+          '<img class="server-mods-logo" src="/icon.png" alt="" aria-hidden="true">' +
+          '<p class="server-mods-empty-text">' + escapeHtml(t('server-mods-empty')) + '</p>' +
+          '</div>';
+        return;
+      }
       var emptyText = (currentFilter === 'favorites' && !q && !currentAuthor)
         ? t('favorites-empty')
         : t('no-results');

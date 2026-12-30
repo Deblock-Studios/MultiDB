@@ -407,6 +407,42 @@ body.cursor-active #cursor-halo {
   color: var(--text-muted);
 }
 
+/* État vide de la catégorie « Mods serveur » : logo MultiDB en gros, flottement doux. */
+.server-mods-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 3.5rem 1rem;
+}
+
+.server-mods-logo {
+  width: clamp(96px, 20vw, 150px);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
+  animation: server-mods-float 4.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.server-mods-empty-text {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+@keyframes server-mods-float {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-10px) rotate(1.5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .server-mods-logo {
+    animation: none;
+  }
+}
+
 .spinner {
   width: 32px;
   height: 32px;
