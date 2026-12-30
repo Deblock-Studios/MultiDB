@@ -1094,6 +1094,51 @@ body.cursor-active #cursor-halo {
   transform: translateY(-1px);
 }
 
+/* Bannière Deblock Studios en pied de page (logo + texte cliquables). */
+
+.footer-studio-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 640px;
+  margin-top: 0.9rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  text-align: left;
+}
+
+.footer-studio-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.footer-studio-text {
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.45;
+  transition: color 0.15s;
+}
+
+.footer-studio-link:hover .footer-studio-text,
+.footer-studio-link:focus-visible .footer-studio-text {
+  color: var(--green);
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .footer-studio-link {
+    align-items: flex-start;
+  }
+
+  .footer-studio-text {
+    font-size: 0.85rem;
+  }
+}
+
 /* ── Boutons secondaires / danger (compte) ── */
 
 .btn-secondary {
