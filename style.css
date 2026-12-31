@@ -407,42 +407,6 @@ body.cursor-active #cursor-halo {
   color: var(--text-muted);
 }
 
-/* État vide de la catégorie « Mods serveur » : logo MultiDB en gros, flottement doux. */
-.server-mods-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  padding: 3.5rem 1rem;
-}
-
-.server-mods-logo {
-  width: clamp(96px, 20vw, 150px);
-  height: auto;
-  display: block;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
-  animation: server-mods-float 4.5s ease-in-out infinite;
-  will-change: transform;
-}
-
-.server-mods-empty-text {
-  margin: 0;
-  font-size: 1rem;
-  color: var(--text-muted);
-}
-
-@keyframes server-mods-float {
-  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
-  50% { transform: translateY(-10px) rotate(1.5deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .server-mods-logo {
-    animation: none;
-  }
-}
-
 .spinner {
   width: 32px;
   height: 32px;
@@ -543,6 +507,58 @@ body.cursor-active #cursor-halo {
   color: var(--green);
   background: rgba(34, 197, 94, 0.1);
   border-color: rgba(34, 197, 94, 0.25);
+}
+
+/* Bouton « Mods serveur » : couleur qui tourne sur le bord. */
+.filter-btn[data-category="server"] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: transparent;
+  background: transparent;
+}
+
+.filter-btn[data-category="server"]::before {
+  content: "";
+  position: absolute;
+  inset: -160%;
+  z-index: -2;
+  background: conic-gradient(from 0deg, #22c55e, #38bdf8, #a855f7, #f472b6, #facc15, #22c55e);
+  animation: server-border-spin 3s linear infinite;
+}
+
+.filter-btn[data-category="server"]::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--bg-card);
+  transition: background var(--transition);
+}
+
+.filter-btn[data-category="server"]:hover::after {
+  background: var(--bg-card-hover);
+}
+
+.filter-btn[data-category="server"].active {
+  color: var(--green);
+  border-color: transparent;
+  background: transparent;
+}
+
+.filter-btn[data-category="server"].active::after {
+  background: var(--bg-surface);
+}
+
+@keyframes server-border-spin {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-btn[data-category="server"]::before {
+    animation: none;
+  }
 }
 
 /* ── Tri des mods ── */
@@ -965,6 +981,71 @@ body.cursor-active #cursor-halo {
   letter-spacing: 0.03em;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+/* Badge « BETA » cliquable (liste + page détail). */
+.beta-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+  font-family: var(--font);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition), transform var(--transition);
+}
+
+.beta-badge:hover,
+.beta-badge:focus-visible {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fcd34d;
+  transform: translateY(-1px);
+}
+
+.beta-badge:focus-visible {
+  outline: 2px solid rgba(245, 158, 11, 0.55);
+  outline-offset: 2px;
+}
+
+.mod-card-repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-transform: none;
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.mod-card-repo svg {
+  width: 14px;
+  height: 14px;
+}
+
+.mod-card-repo:hover,
+.mod-card-repo:focus-visible {
+  color: var(--green-muted);
+  border-color: rgba(34, 197, 94, 0.3);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.repo-btn svg {
+  width: 16px;
+  height: 16px;
 }
 
 .mod-card-author {
@@ -3571,6 +3652,23 @@ html[data-theme="material"] .filter-btn.active {
   background: var(--m-primary-container);
   color: var(--m-on-primary-container);
   border: none;
+}
+
+html[data-theme="material"] .filter-btn[data-category="server"]::after {
+  background: var(--m-surface-1);
+}
+
+html[data-theme="material"] .filter-btn[data-category="server"].active::after {
+  background: var(--m-primary-container);
+}
+
+html[data-theme="light"] .beta-badge {
+  color: #b45309;
+}
+
+html[data-theme="light"] .beta-badge:hover,
+html[data-theme="light"] .beta-badge:focus-visible {
+  color: #92400e;
 }
 
 html[data-theme="material"] .sort-control {

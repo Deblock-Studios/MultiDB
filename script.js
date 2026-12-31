@@ -20,6 +20,10 @@
       'filter-server-mods': 'Mods serveur',
       'filter-server-mods-desc': 'Mods conçus pour les serveurs MultiCraft.',
       'server-mods-empty': 'Les mods serveurs ne sont pas encore disponible sur MultiCraft',
+      'beta-badge': 'BETA',
+      'beta-popup-title': 'Mod en beta',
+      'beta-popup-text': 'Ce mod est en beta. Cela signifie que des bugs peuvent survenir. Il est recommandé de tester sur un second serveur avant.',
+      'repo-button': 'Voir le dépôt Git',
       'sort-label': 'Trier :',
       'sort-downloads-desc': 'Du plus téléchargé au moins téléchargé',
       'sort-downloads-asc': 'Du moins téléchargé au plus téléchargé',
@@ -229,6 +233,10 @@
       'filter-server-mods': 'Server mods',
       'filter-server-mods-desc': 'Mods made for MultiCraft servers.',
       'server-mods-empty': 'Server mods are not available on MultiCraft yet.',
+      'beta-badge': 'BETA',
+      'beta-popup-title': 'Beta mod',
+      'beta-popup-text': 'This mod is in beta. This means bugs may occur. It is recommended to test it on a second server first.',
+      'repo-button': 'View Git repository',
       'sort-label': 'Sort:',
       'sort-downloads-desc': 'Most downloaded',
       'sort-downloads-asc': 'Least downloaded',
@@ -603,6 +611,12 @@
     document.getElementById('post-mod-title').textContent = t('post-mod-title');
     document.getElementById('post-mod-text').innerHTML = t('post-mod-text');
     document.getElementById('post-mod-close').setAttribute('aria-label', t('post-mod-close'));
+    var betaTitleEl = document.getElementById('beta-popup-title');
+    if (betaTitleEl) betaTitleEl.textContent = t('beta-popup-title');
+    var betaTextEl = document.getElementById('beta-popup-text');
+    if (betaTextEl) betaTextEl.textContent = t('beta-popup-text');
+    var betaCloseEl = document.getElementById('beta-close');
+    if (betaCloseEl) betaCloseEl.setAttribute('aria-label', t('post-mod-close'));
     var tutoBtn = document.getElementById('tuto-btn');
     if (tutoBtn) tutoBtn.innerHTML = iconLabel('book-open', t('tuto-button'));
     var surveyTextEl = document.getElementById('survey-text');
@@ -670,6 +684,39 @@
   function isNew(mod) {
     if (!mod) return false;
     return mod.new === true || mod.new === 'true';
+  }
+
+  // Un mod peut être en beta ("beta": true) : badge cliquable + pop-up d'avertissement.
+  function isBeta(mod) {
+    if (!mod) return false;
+    return mod.beta === true || mod.beta === 'true';
+  }
+
+  // Catégories d'un mod : "categories": [...] (plusieurs) ou "category": "..." (une seule).
+  function getModCategories(mod) {
+    var result = [];
+    if (!mod) return result;
+    var add = function (value) {
+      if (typeof value !== 'string') return;
+      var cat = value.trim().toLowerCase();
+      if (cat && result.indexOf(cat) === -1) result.push(cat);
+    };
+    if (Array.isArray(mod.categories)) mod.categories.forEach(add);
+    if (Array.isArray(mod.category)) mod.category.forEach(add);
+    else add(mod.category);
+    return result;
+  }
+
+  // URL du dépôt Git fournie par l'index (repo, repository, github, git, source, repo_url).
+  function getModRepo(mod) {
+    if (!mod) return '';
+    var fields = [mod.repo, mod.repository, mod.github, mod.git, mod.source, mod.repo_url];
+    for (var i = 0; i < fields.length; i++) {
+      if (typeof fields[i] === 'string' && /^https?:\/\//i.test(fields[i].trim())) {
+        return fields[i].trim();
+      }
+    }
+    return '';
   }
 
   function formatCount(count) {
@@ -818,6 +865,7 @@
   // Carte de mod réutilisée sur la liste et sur le profil d'un auteur.
   function buildModCardHtml(mod, index) {
     var desc = getLocalizedText(mod.description);
+    var repoUrl = getModRepo(mod);
     return (
       '<div class="mod-card" role="button" tabindex="0" data-id="' +
       escapeHtml(mod.id) +
@@ -833,6 +881,7 @@
       escapeHtml(mod.name) +
       '</span>' +
       (isNew(mod) ? '<span class="mod-card-new-badge">' + t('new-badge') + '</span>' : '') +
+      (isBeta(mod) ? '<button type="button" class="beta-badge" title="' + escapeHtml(t('beta-popup-title')) + '" aria-label="' + escapeHtml(t('beta-popup-title')) + '">' + escapeHtml(t('beta-badge')) + '</button>' : '') +
       (isDownloaded(mod.id) ? '<span class="mod-card-downloaded-badge">' + icon('check') + escapeHtml(t('downloaded-badge')) + '</span>' : '') +
       (isFavorite(mod.id) ? '<span class="mod-card-fav" role="img" title="' + escapeHtml(t('favorites-remove')) + '" aria-label="' + escapeHtml(t('favorites-remove')) + '">' + icon('heart') + '</span>' : '') +
       '</span>' +
@@ -852,6 +901,7 @@
       formatCount(getDownloadCount(mod)) +
       '</span>' +
       '</span>' +
+      (repoUrl ? '<a class="mod-card-repo" href="' + escapeHtml(repoUrl) + '" target="_blank" rel="noopener noreferrer" title="' + escapeHtml(t('repo-button')) + '" aria-label="' + escapeHtml(t('repo-button')) + '">' + icon('link') + '<span>Git</span></a>' : '') +
       '</span>' +
       '</span>' +
       '</div>'
@@ -872,7 +922,7 @@
         });
 
       var matchesFilter = currentFilter === 'all' ||
-        (currentFilter === 'favorites' ? isFavorite(mod.id) : mod.category === currentFilter);
+        (currentFilter === 'favorites' ? isFavorite(mod.id) : getModCategories(mod).indexOf(currentFilter) !== -1);
       var matchesAuthor = !currentAuthor ||
         (mod.author || '').toLowerCase() === currentAuthor.toLowerCase();
 
@@ -899,14 +949,6 @@
     modsCountEl.textContent = filtered.length + ' ' + countText;
 
     if (filtered.length === 0) {
-      if (currentFilter === 'server') {
-        modsListEl.innerHTML =
-          '<div class="empty-state server-mods-empty">' +
-          '<img class="server-mods-logo" src="/icon.png" alt="" aria-hidden="true">' +
-          '<p class="server-mods-empty-text">' + escapeHtml(t('server-mods-empty')) + '</p>' +
-          '</div>';
-        return;
-      }
       var emptyText = (currentFilter === 'favorites' && !q && !currentAuthor)
         ? t('favorites-empty')
         : t('no-results');
@@ -931,7 +973,8 @@
     var scored = mods.filter(function (m) { return m.id !== mod.id; })
       .map(function (m) {
         var score = 0;
-        if (m.category === mod.category) score += 2;
+        var sameCategory = getModCategories(m).some(function (cat) { return getModCategories(mod).indexOf(cat) !== -1; });
+        if (sameCategory) score += 2;
         if (String(m.author || '').toLowerCase() === String(mod.author || '').toLowerCase()) score += 2;
         getModTags(m).forEach(function (tag) { if (tags.indexOf(tag) !== -1) score += 1; });
         return { mod: m, score: score };
@@ -1019,6 +1062,13 @@
       : '';
     var fav = isFavorite(mod.id);
     var favLabel = fav ? t('favorites-remove') : t('favorites-add');
+    var repoUrl = getModRepo(mod);
+    var betaBadgeHtml = isBeta(mod)
+      ? '<button type="button" class="beta-badge" title="' + escapeHtml(t('beta-popup-title')) + '" aria-label="' + escapeHtml(t('beta-popup-title')) + '">' + escapeHtml(t('beta-badge')) + '</button>'
+      : '';
+    var repoHtml = repoUrl
+      ? '<a class="btn btn-ghost repo-btn" href="' + escapeHtml(repoUrl) + '" target="_blank" rel="noopener noreferrer" title="' + escapeHtml(t('repo-button')) + '">' + iconLabel('link', t('repo-button')) + '</a>'
+      : '';
 
     detailContent.innerHTML =
       galleryHtml +
@@ -1037,6 +1087,7 @@
       (dlCount === 1 ? t('downloads-label-singular') : t('downloads-label-plural')) +
       '</span>' +
       '<span class="mod-detail-downloaded" id="mod-detail-downloaded"' + (isDownloaded(mod.id) ? '' : ' hidden') + '>' + icon('check') + '<span>' + escapeHtml(t('downloaded-badge')) + '</span></span>' +
+      betaBadgeHtml +
       ratingHtml +
       discordHtml +
       '</div>' +
@@ -1060,6 +1111,7 @@
       '<span class="fav-icon">' + icon('heart') + '</span> <span class="fav-toggle-label">' + escapeHtml(favLabel) + '</span></button>' +
       '<button type="button" class="btn btn-ghost" id="share-btn" data-share-id="' + escapeHtml(mod.id) + '">' + iconLabel('link', t('share-button')) + '</button>' +
       '<a class="btn btn-ghost" id="mod-tuto-btn" href="/tuto.html?mod=' + encodeURIComponent(mod.id) + '">' + iconLabel('book-open', t('mod-tuto-button')) + '</a>' +
+      repoHtml +
       '</div>' +
       '<div id="mod-similar-section" class="mod-similar-section"></div>' +
       '<div id="mod-reviews-section" class="mod-reviews-section"></div>';
@@ -2519,6 +2571,12 @@
   // ========== ÉVÉNEMENTS ==========
 
   modsListEl.addEventListener('click', function (e) {
+    var betaBtn = e.target.closest('.beta-badge');
+    if (betaBtn) { e.stopPropagation(); openBetaModal(); return; }
+
+    var repoLink = e.target.closest('.mod-card-repo');
+    if (repoLink) { e.stopPropagation(); return; }
+
     var authorBtn = e.target.closest('.author-link');
     if (authorBtn) { e.stopPropagation(); navigateToAuthor(authorBtn.getAttribute('data-author')); return; }
 
@@ -2556,6 +2614,10 @@
 
   if (authorContent) {
     authorContent.addEventListener('click', function (e) {
+      var betaBtn = e.target.closest('.beta-badge');
+      if (betaBtn) { e.stopPropagation(); openBetaModal(); return; }
+      var repoLink = e.target.closest('.mod-card-repo');
+      if (repoLink) { e.stopPropagation(); return; }
       var authorBtn = e.target.closest('.author-link');
       if (authorBtn) { e.stopPropagation(); navigateToAuthor(authorBtn.getAttribute('data-author')); return; }
       var card = e.target.closest('.mod-card');
@@ -2772,6 +2834,9 @@
   }
 
   detailContent.addEventListener('click', function (e) {
+    var betaBtn = e.target.closest('.beta-badge');
+    if (betaBtn) { openBetaModal(); return; }
+
     var favBtn = e.target.closest('.fav-toggle-btn');
     if (favBtn) { toggleFavorite(favBtn.getAttribute('data-fav-id')); return; }
 
@@ -2888,11 +2953,33 @@
   postModOverlay.addEventListener('click', function (e) {
     if (e.target === postModOverlay) closePostModModal();
   });
+
+  // ========== MODALE "MOD EN BETA" ==========
+
+  var betaOverlay = document.getElementById('beta-overlay');
+  var betaClose = document.getElementById('beta-close');
+
+  function openBetaModal() {
+    if (betaOverlay) betaOverlay.classList.add('active');
+  }
+
+  function closeBetaModal() {
+    if (betaOverlay) betaOverlay.classList.remove('active');
+  }
+
+  if (betaOverlay) {
+    betaOverlay.addEventListener('click', function (e) {
+      if (e.target === betaOverlay) closeBetaModal();
+    });
+  }
+  if (betaClose) betaClose.addEventListener('click', closeBetaModal);
+
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       closePostModModal();
       closeShareModal();
       closeGallery();
+      closeBetaModal();
     } else if (galleryOverlay && galleryOverlay.classList.contains('active')) {
       if (e.key === 'ArrowLeft') { galleryIndex -= 1; updateGalleryLightbox(); }
       else if (e.key === 'ArrowRight') { galleryIndex += 1; updateGalleryLightbox(); }
